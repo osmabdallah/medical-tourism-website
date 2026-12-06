@@ -1,0 +1,112 @@
+(function(){
+// Where requests are sent. Leave empty until the email service (for example Formspree) is set up:
+// paste its form link here, such as 'https://formspree.io/f/abc123'.
+var FORM_ENDPOINT = '';
+
+var AIRPORTS = {"Saudi Arabia": ["Riyadh (RUH)", "Jeddah (JED)", "Dammam (DMM)", "Medina (MED)", "Abha (AHB)", "Tabuk (TUU)"], "United Arab Emirates": ["Dubai (DXB)", "Abu Dhabi (AUH)", "Sharjah (SHJ)", "Dubai World Central (DWC)", "Ras Al Khaimah (RKT)"], "Kuwait": ["Kuwait City (KWI)"], "Qatar": ["Doha (DOH)"], "Bahrain": ["Bahrain (BAH)"], "Oman": ["Muscat (MCT)", "Salalah (SLL)"], "Jordan": ["Amman (AMM)", "Aqaba (AQJ)"], "Lebanon": ["Beirut (BEY)"], "Iraq": ["Baghdad (BGW)", "Erbil (EBL)", "Basra (BSR)"], "Libya": ["Tripoli Mitiga (MJI)", "Benghazi (BEN)"], "Sudan": ["Port Sudan (PZU)"], "Germany": ["Frankfurt (FRA)", "Munich (MUC)", "Berlin (BER)", "D\u00fcsseldorf (DUS)", "Hamburg (HAM)", "Cologne/Bonn (CGN)", "Stuttgart (STR)"], "United Kingdom": ["London Heathrow (LHR)", "London Gatwick (LGW)", "Manchester (MAN)", "Birmingham (BHX)", "Edinburgh (EDI)", "Glasgow (GLA)"], "Netherlands": ["Amsterdam (AMS)", "Eindhoven (EIN)", "Rotterdam (RTM)"], "Belgium": ["Brussels (BRU)", "Charleroi (CRL)"], "France": ["Paris CDG (CDG)", "Paris Orly (ORY)", "Lyon (LYS)", "Marseille (MRS)", "Nice (NCE)"], "Italy": ["Rome (FCO)", "Milan Malpensa (MXP)", "Venice (VCE)", "Naples (NAP)"], "Spain": ["Madrid (MAD)", "Barcelona (BCN)", "M\u00e1laga (AGP)"], "Austria": ["Vienna (VIE)"], "Switzerland": ["Zurich (ZRH)", "Geneva (GVA)", "Basel (BSL)"], "Sweden": ["Stockholm (ARN)", "Gothenburg (GOT)"], "Denmark": ["Copenhagen (CPH)"], "Norway": ["Oslo (OSL)"], "Ireland": ["Dublin (DUB)"], "Poland": ["Warsaw (WAW)", "Krak\u00f3w (KRK)"], "United States": ["New York JFK (JFK)", "Newark (EWR)", "Washington Dulles (IAD)", "Chicago (ORD)", "Los Angeles (LAX)", "Houston (IAH)", "Detroit (DTW)"], "Canada": ["Toronto (YYZ)", "Montr\u00e9al (YUL)", "Vancouver (YVR)"], "Russia": ["Moscow Sheremetyevo (SVO)", "Moscow Domodedovo (DME)", "St Petersburg (LED)"], "Kazakhstan": ["Almaty (ALA)", "Astana (NQZ)"], "Turkey": ["Istanbul (IST)", "Istanbul Sabiha G\u00f6k\u00e7en (SAW)", "Ankara (ESB)"], "Egypt": ["Cairo (CAI)", "Sphinx (SPX)", "Hurghada (HRG)", "Sharm el-Sheikh (SSH)", "Alexandria (HBE)"]};
+var form = document.getElementById('book-form');
+var q = new URLSearchParams(location.search);
+var customize = q.get('customize') === '1';
+var $ = function(id){ return document.getElementById(id); };
+var tried = false;
+
+if (customize) {
+  $('form-title').textContent = 'Customize your experience';
+  $('form-intro').textContent = "Tell us what you need and untick anything you don't want us to arrange. We send you a quote within 24 hours.";
+  $('submit-btn').textContent = 'Send my request';
+  $('sect-parts').hidden = false;
+  $('b-type').value = 'Customize your experience';
+  document.title = 'Customize your experience | Medical Tourism';
+} else {
+  $('sect-parts').querySelectorAll('input').forEach(function(i){ i.disabled = true; });
+}
+var pkg = (q.get('package') || '').toLowerCase();
+form.querySelectorAll('input[name=package]').forEach(function(r){ if (r.value.toLowerCase() === pkg) r.checked = true; });
+
+function show(id, on){ $(id).hidden = !on; $(id).querySelectorAll('input,select').forEach(function(el){ el.disabled = !on; }); }
+
+function updateAirport(){
+  var list = AIRPORTS[$('b-country').value] || [];
+  var country = $('b-country').value;
+  if (list.length) {
+    $('b-airport-list').innerHTML = '<option value="">Select an airport</option>' + list.map(function(a){ return '<option>'+a+'</option>'; }).join('') + '<option value="Other">Other</option>';
+  }
+  show('f-airport-list', list.length > 0);
+  show('f-airport-text', !!country && list.length === 0);
+  updateOther();
+}
+function updateOther(){ show('f-airport-other', !$('f-airport-list').hidden && $('b-airport-list').value === 'Other'); }
+function updateDate(){ show('f-date', $('b-when').value === 'Specific date'); }
+function updatePatients(){
+  var n = Number($('b-people').value);
+  if (n > 1) {
+    var opts = '<option value="">Select</option>';
+    for (var i = 1; i <= n; i++) opts += '<option value="'+i+'">'+i+(n===5&&i===5?' or more':(i===1?' person':' people'))+'</option>';
+    $('b-patients').innerHTML = opts;
+  }
+  show('f-patients', n > 1);
+}
+var today = new Date(); $('b-date').min = today.toISOString().slice(0,10);
+
+$('b-country').addEventListener('change', updateAirport);
+$('b-airport-list').addEventListener('change', updateOther);
+$('b-when').addEventListener('change', updateDate);
+$('b-people').addEventListener('change', updatePatients);
+updateAirport(); updateDate(); updatePatients();
+
+function checks(){
+  var val = function(id){ var el = $(id); return el && !el.disabled ? el.value.trim() : null; };
+  var any = function(name){ return !!form.querySelector('input[name='+name+']:checked'); };
+  return [
+    ['sect-service', 'the service you need', any('service')],
+    ['b-details', 'a description of the treatment', !!val('b-details')],
+    ['sect-parts', 'what we should arrange', !customize || any('arrange')],
+    ['pkg-missing', 'your package', any('package')],
+    ['b-name', 'full name', !!val('b-name')],
+    ['b-email', 'email', /.+@.+\..+/.test(val('b-email') || '')],
+    ['b-phone', 'WhatsApp number', (val('b-phone') || '').replace(/\D/g, '').length >= 7],
+    ['b-country', 'country', !!val('b-country')],
+    ['b-airport-list', 'airport', $('f-airport-list').hidden || !!val('b-airport-list')],
+    ['b-airport-text', 'airport', $('f-airport-text').hidden || !!val('b-airport-text')],
+    ['b-airport-other', 'airport name', $('f-airport-other').hidden || !!val('b-airport-other')],
+    ['b-when', 'travel date', !!val('b-when')],
+    ['b-date', 'arrival date', $('f-date').hidden || !!val('b-date')],
+    ['b-length', 'length of stay', !!val('b-length')],
+    ['b-patients', 'how many will have treatment', $('f-patients').hidden || !!val('b-patients')]
+  ];
+}
+function paint(){
+  var c = checks(), missing = c.filter(function(r){ return !r[2]; });
+  c.forEach(function(r){
+    var el = $(r[0]), bad = tried && !r[2];
+    if (r[0] === 'pkg-missing') el.hidden = !bad;
+    else if (r[0].indexOf('sect-') === 0) el.classList.toggle('bad', bad);
+    else el.classList.toggle('err', bad);
+  });
+  var names = missing.map(function(r){ return r[1]; }).filter(function(v, i, a){ return a.indexOf(v) === i; });
+  $('errbox').hidden = !(tried && missing.length);
+  $('errbox').textContent = 'Please complete: ' + names.join(', ') + '.';
+  return missing.length === 0;
+}
+form.addEventListener('input', function(){ if (tried) paint(); });
+form.addEventListener('change', function(){ if (tried) paint(); });
+
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  tried = true;
+  if (!paint()) { $('errbox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  var picked = form.querySelector('input[name=package]:checked');
+  var done = function(){
+    $('done-pkg').textContent = picked ? picked.value + ' package' : 'trip';
+    form.hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
+  };
+  if (!FORM_ENDPOINT) { done(); return; }
+  var btn = $('submit-btn'); btn.disabled = true; btn.textContent = 'Sending...';
+  fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+    .then(function(r){ if (!r.ok) throw new Error(); done(); })
+    .catch(function(){
+      btn.disabled = false; btn.textContent = customize ? 'Send my request' : 'Send booking request';
+      $('errbox').hidden = false; $('errbox').textContent = 'Something went wrong sending your request. Please try again, or message us on WhatsApp.';
+    });
+});
+})();
