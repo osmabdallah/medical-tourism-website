@@ -2,6 +2,8 @@
 
 Concept website for a medical tourism service in Egypt: treatment plus hotel, airport pickup and tours, booked as one package.
 
+Live at https://osmabdallah.github.io/medical-tourism-website/
+
 Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves it straight from the `main` branch.
 
 | Page | File |
