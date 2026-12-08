@@ -12,7 +12,7 @@ var tried = false;
 
 if (customize) {
   $('form-title').textContent = 'Customize your experience';
-  $('form-intro').textContent = 'Step 1 of 2';
+  $('form-intro').hidden = true;
   $('b-type').value = 'Customize your experience';
   document.title = 'Customize your experience | CareAbroad';
   $('pkg-label').innerHTML = 'Choose your package <span class="req">*</span>';
@@ -20,7 +20,8 @@ if (customize) {
   $('step1').hidden = false; $('step2').hidden = true;
   var goStep = function(n){
     $('step1').hidden = n !== 1; $('step2').hidden = n !== 2;
-    $('form-intro').textContent = n === 1 ? 'Step 1 of 2' : 'Step 2 of 2: choose your package and tell us about your treatment. We send you a quote within 24 hours.';
+    $('form-intro').hidden = n === 1;
+    $('form-intro').textContent = 'Choose your package and tell us about your treatment. We send you a quote within 24 hours.';
     window.scrollTo(0, 0);
   };
   $('next-btn').addEventListener('click', function(){
