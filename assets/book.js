@@ -63,6 +63,7 @@ function updatePatients(){
 }
 var today = new Date(); $('b-date').min = today.toISOString().slice(0,10);
 
+$('b-other-text').addEventListener('input', function(){ if (this.value.trim()) $('b-other').checked = true; });
 $('b-country').addEventListener('change', updateAirport);
 $('b-airport-list').addEventListener('change', updateOther);
 $('b-when').addEventListener('change', updateDate);
@@ -74,6 +75,7 @@ function checks(){
   var any = function(name){ return !!form.querySelector('input[name='+name+']:checked'); };
   return [
     ['sect-service', 'the service you need', any('service')],
+    ['b-other-text', 'the specialty you need', !$('b-other').checked || !!val('b-other-text')],
     ['b-details', 'a description of the treatment', !!val('b-details')],
     ['sect-parts', 'what we should arrange', !customize || any('arrange')],
     ['pkg-missing', 'your package', any('package')],
