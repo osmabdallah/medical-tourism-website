@@ -69,7 +69,9 @@ $('b-country').addEventListener('change', updateAirport);
 $('b-airport-list').addEventListener('change', updateOther);
 $('b-when').addEventListener('change', updateDate);
 $('b-people').addEventListener('change', updatePatients);
-updateAirport(); updateDate(); updatePatients();
+function updateSource(){ show('f-source-other', $('b-source').value === 'Other'); }
+$('b-source').addEventListener('change', updateSource);
+updateAirport(); updateDate(); updatePatients(); updateSource();
 
 function checks(){
   var val = function(id){ var el = $(id); return el && !el.disabled ? el.value.trim() : null; };
