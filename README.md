@@ -1,4 +1,4 @@
-# Medical Tourism website
+# CareAbroad website
 
 Concept website for a medical tourism service in Egypt: treatment plus hotel, airport pickup and tours, booked as one package.
 
