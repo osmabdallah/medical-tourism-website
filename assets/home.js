@@ -1,7 +1,6 @@
 (function(){
 var data = {
   implant: { label: 'Dental implant', prices: [310, 400, 2300, 3000] },
-  hair: { label: 'Hair transplant', prices: [1000, 1500, 7800, 8000] },
   veneer: { label: 'Veneer (per tooth)', prices: [130, 150, 750, 900] }
 };
 var countries = ['Egypt', 'Turkey', 'UK', 'US'];

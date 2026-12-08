@@ -3,11 +3,10 @@ var all = [
       { k: 'dental', initial: 'A', name: '[Partner dental clinic]', city: 'Cairo · New Cairo', focus: 'Implants, crowns and full-mouth restorations. International patient desk.', langs: 'English · Arabic', doctors: '4 doctors' },
       { k: 'skin', initial: 'B', name: '[Partner skin clinic]', city: 'Cairo · Zamalek', focus: 'Dermatology, laser and skin rejuvenation with a foreign patient program.', langs: 'English · German', doctors: '3 doctors' },
       { k: 'dental', initial: 'C', name: '[Partner dental clinic]', city: 'Hurghada', focus: 'Veneers and cosmetic dentistry, a short walk from Red Sea hotels.', langs: 'English · German', doctors: '2 doctors' },
-      { k: 'hair', initial: 'D', name: '[Partner hair clinic]', city: 'Cairo · Heliopolis', focus: 'FUE and DHI hair transplants with in-house aftercare.', langs: 'English · Arabic', doctors: '2 doctors' },
       { k: 'dental', initial: 'E', name: '[Partner dental clinic]', city: 'Alexandria', focus: 'Implants and veneers by the Mediterranean, with sea-view hotels nearby.', langs: 'English · Arabic', doctors: '3 doctors' },
       { k: 'skin', initial: 'F', name: '[Partner skin clinic]', city: 'Cairo · Sheikh Zayed', focus: 'Laser hair removal, peels and acne scar treatment.', langs: 'English · Arabic · German', doctors: '2 doctors' }
     ];
-var opts = [['all','All'],['dental','Dental'],['skin','Skin and laser'],['hair','Hair']];
+var opts = [['all','All'],['dental','Dental'],['skin','Skin and laser']];
 var cur = 'all';
 function esc(s){return String(s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});}
 function render(){

@@ -20,6 +20,7 @@ if (customize) {
 } else {
   $('sect-parts').querySelectorAll('input').forEach(function(i){ i.disabled = true; });
 }
+if (q.get('other') === '1') $('b-other').checked = true;
 var pkg = (q.get('package') || '').toLowerCase();
 form.querySelectorAll('input[name=package]').forEach(function(r){ if (r.value.toLowerCase() === pkg) r.checked = true; });
 
