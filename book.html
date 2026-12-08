@@ -73,9 +73,8 @@
 </div>
 <h3 style="font-size: 17px; margin-top: 4px">Other specialties</h3>
 <div role="group" aria-label="Other specialties" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px">
-<label class="svc"><input type="checkbox" name="service" value="Other specialties" id="b-other"><span class="box" aria-hidden="true">✓</span>Another specialty</label>
+<div class="svc svc-other"><label style="display: flex; align-items: center; gap: 12px; cursor: pointer; white-space: nowrap"><input type="checkbox" name="service" value="Other specialties" id="b-other"><span class="box" aria-hidden="true">✓</span>Another specialty</label><input class="other-text" id="b-other-text" name="other_specialty" type="text" aria-label="Which specialty?"></div>
 </div>
-<div class="field"><label for="b-other-text">Which specialty?</label><input id="b-other-text" name="other_specialty" type="text"></div>
 <div class="field">
 <label for="b-details">Describe the treatment you want <span class="req">*</span></label>
 <textarea id="b-details" name="details"></textarea>
@@ -92,7 +91,7 @@
 
 <section class="sect" style="gap: 18px">
 <h2 style="font-size: 22px">Your details</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; align-items: end">
 <div class="field"><label for="b-name">Full name <span class="req">*</span></label><input id="b-name" name="name" type="text" autocomplete="name" placeholder="As on your passport"></div>
 <div class="field"><label for="b-email">Email <span class="req">*</span></label><input id="b-email" name="email" type="email" autocomplete="email"></div>
 <div class="field"><label for="b-phone">WhatsApp number <span class="req">*</span></label><input id="b-phone" name="phone" type="tel" autocomplete="tel"></div>
@@ -106,6 +105,7 @@
 <div class="field"><label for="b-people">How many people are travelling? <span class="req">*</span></label><select id="b-people" name="people"><option value="1">1 person</option><option value="2">2 people</option><option value="3">3 people</option><option value="4">4 people</option><option value="5">5 or more</option></select></div>
 <div class="field" id="f-patients" hidden><label for="b-patients">How many will be having treatment? <span class="req">*</span></label><select id="b-patients" name="patients"></select></div>
 <div class="field"><label for="b-budget">Budget per person <span style="font-weight: 500; color: #6B4A3E">(optional)</span></label><select id="b-budget" name="budget"><option value="">Prefer not to say</option><option>Under $1,000</option><option>$1,000 to $2,500</option><option>$2,500 to $5,000</option><option>$5,000 to $10,000</option><option>Over $10,000</option></select></div>
+<div class="field"><label for="b-source">Where did you hear about us? <span style="font-weight: 500; color: #6B4A3E">(optional)</span></label><select id="b-source" name="heard_about_us"><option value="">Select</option><option>Google search</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>YouTube</option><option>Friend or family</option><option>Doctor or clinic</option><option>Other</option></select></div>
 </div>
 </section>
 

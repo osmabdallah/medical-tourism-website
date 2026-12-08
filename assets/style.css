@@ -74,3 +74,10 @@ input:focus,select:focus,textarea:focus{border-color:#E85132;outline:none;box-sh
 .tier a.btn{width:100%}
 a.cust{display:block;text-decoration:none}
 [hidden]{display:none!important}
+
+.svc-other{flex-wrap:wrap;cursor:default}
+.svc .other-text{position:static;opacity:1;width:auto;height:auto;pointer-events:auto;flex:1;min-width:180px;padding:10px 12px;border:1.5px solid #F0DCC6;border-radius:12px;font:500 16px 'Figtree',sans-serif;background:#FFFFFF;color:#2A1A14}
+.svc .other-text:focus{outline:2px solid #E85132;outline-offset:1px}
+.svc .other-text.err{border-color:#C63F1E;background:#FFF4F1}
+.svc-other>label{font:600 16px 'Figtree',sans-serif;color:#2A1A14}
+.svc-other:has(.other-text:focus-visible){outline:none}
