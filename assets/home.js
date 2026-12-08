@@ -17,7 +17,6 @@ function render(){
     return '<div style="display: grid; grid-template-columns: 84px 1fr 84px; gap: 14px; align-items: center"><span style="font-weight: 600">'+c+'</span><div style="height: 18px; background: #F6E6D4; border-radius: 999px; overflow: hidden"><div class="'+(i===0?'bar-egypt':'bar-other')+'" style="height: 100%; border-radius: 999px; width: '+w+'%"></div></div><span style="font-weight: 700; text-align: right; font-variant-numeric: tabular-nums">$'+a.prices[i].toLocaleString('en-US')+'</span></div>';
   }).join('');
   document.getElementById('saving').textContent = Math.round((1 - a.prices[0]/a.prices[2])*100) + '%';
-  document.getElementById('price-sources').innerHTML = a.src.map(function(x){return '<a href="'+x[1]+'" target="_blank" rel="noopener">'+x[0]+'</a>';}).join(', ');
   document.getElementById('active-label').textContent = a.label.toLowerCase().replace(/ \(.*\)/,'');
 }
 document.getElementById('proc-buttons').addEventListener('click',function(e){var b=e.target.closest('button');if(b){cur=b.dataset.p;render();}});
