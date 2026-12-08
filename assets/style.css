@@ -74,6 +74,3 @@ input:focus,select:focus,textarea:focus{border-color:#E85132;outline:none;box-sh
 .tier a.btn{width:100%}
 a.cust{display:block;text-decoration:none}
 [hidden]{display:none!important}
-.svc.other{border-style:dashed;background:#FFFBF6;align-items:flex-start}
-.svc.other .box{margin-top:2px}
-.other-note{display:block;font:500 14px/1.45 'Figtree',sans-serif;color:#6B4A3E;margin-top:4px}
