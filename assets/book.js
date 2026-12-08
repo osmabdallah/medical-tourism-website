@@ -12,11 +12,25 @@ var tried = false;
 
 if (customize) {
   $('form-title').textContent = 'Customize your experience';
-  $('form-intro').textContent = "Tell us what you need and untick anything you don't want us to arrange. We send you a quote within 24 hours.";
-  $('submit-btn').textContent = 'Send my request';
-  $('sect-parts').hidden = false;
+  $('form-intro').textContent = 'Step 1 of 2: everything is included. Untick anything you don\'t want us to arrange.';
   $('b-type').value = 'Customize your experience';
-  document.title = 'Customize your experience | Medical Tourism';
+  document.title = 'Customize your experience | CareAbroad';
+  $('pkg-label').innerHTML = 'Choose your package <span class="req">*</span>';
+  $('step2').insertBefore($('sect-pkg'), $('sect-service'));
+  $('step1').hidden = false; $('step2').hidden = true;
+  var goStep = function(n){
+    $('step1').hidden = n !== 1; $('step2').hidden = n !== 2;
+    $('form-intro').textContent = n === 1 ? 'Step 1 of 2: everything is included. Untick anything you don\'t want us to arrange.' : 'Step 2 of 2: choose your package and tell us about your treatment. We send you a quote within 24 hours.';
+    window.scrollTo(0, 0);
+  };
+  $('next-btn').addEventListener('click', function(){
+    var ok = !!form.querySelector('input[name=arrange]:checked');
+    $('errbox1').hidden = ok; $('sect-parts').classList.toggle('bad', !ok);
+    if (ok) goStep(2);
+  });
+  $('back-step1').hidden = false;
+  $('back-step1').addEventListener('click', function(e){ e.preventDefault(); goStep(1); });
+  $('sect-parts').addEventListener('change', function(){ if (form.querySelector('input[name=arrange]:checked')) { $('errbox1').hidden = true; $('sect-parts').classList.remove('bad'); } });
 } else {
   $('sect-parts').querySelectorAll('input').forEach(function(i){ i.disabled = true; });
 }
@@ -106,7 +120,7 @@ form.addEventListener('submit', function(e){
   fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
     .then(function(r){ if (!r.ok) throw new Error(); done(); })
     .catch(function(){
-      btn.disabled = false; btn.textContent = customize ? 'Send my request' : 'Send booking request';
+      btn.disabled = false; btn.textContent = 'Request quote';
       $('errbox').hidden = false; $('errbox').textContent = 'Something went wrong sending your request. Please try again, or message us on WhatsApp.';
     });
 });

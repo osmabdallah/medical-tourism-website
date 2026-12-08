@@ -1,12 +1,12 @@
 (function(){
 var data = {
-  implant: { label: 'Dental implant', prices: [310, 400, 2300, 3000], src: [['Bookimed','https://bookimed.com/'],['ClinicCheck','https://www.cliniccheck.co.uk/']] },
-  veneer: { label: 'Veneer (per tooth)', prices: [130, 150, 750, 900], src: [['Bookimed','https://bookimed.com/'],['ClinicCheck','https://www.cliniccheck.co.uk/']] },
   rootcanal: { label: 'Root canal', prices: [100, 290, 990, 1150], src: [['Acibadem','https://acibademinternational.com/patient-guides/root-canal-cost-in-turkey/']] },
   wisdom: { label: 'Wisdom tooth removal', prices: [230, 150, 630, 440], src: [['PlacidWay','https://www.placidway.com/search-medical-pricings/Wisdom-Tooth-Extraction+Dentistry/Cairo+Egypt/1'],['MyDentalFly','https://www.mydentalfly.com/blog/wisdom-teeth-removal-abroad-costs-guide'],['PerfectWisdomTeeth','https://perfectwisdomteeth.com/cost-of-wisdom-teeth-removal/']] },
+  veneer: { label: 'Veneer (per tooth)', prices: [130, 150, 750, 900], src: [['Bookimed','https://bookimed.com/'],['ClinicCheck','https://www.cliniccheck.co.uk/']] },
+  implant: { label: 'Dental implant', prices: [310, 400, 2300, 3000], src: [['Bookimed','https://bookimed.com/'],['ClinicCheck','https://www.cliniccheck.co.uk/']] },
   botox: { label: 'Botox (one area)', prices: [80, 150, 330, 450], src: [['Dr Rehab Zakaria','https://dr-rehabzakaria.com/blog/aesthetic-injectable-prices-in-egypt-2026-the-complete-table/'],['ClinicCheck','https://www.cliniccheck.co.uk/blog/botox-fillers-abroad-uk-guide']] },
-  filler: { label: 'Filler (1 ml)', prices: [120, 180, 560, 700], src: [['Dr Rehab Zakaria','https://dr-rehabzakaria.com/blog/aesthetic-injectable-prices-in-egypt-2026-the-complete-table/'],['ClinicCheck','https://www.cliniccheck.co.uk/blog/botox-fillers-abroad-uk-guide']] },
-  laser: { label: 'Laser hair removal (full legs)', prices: [60, 100, 280, 550], src: [] }
+  laser: { label: 'Laser hair removal (full legs)', prices: [60, 100, 280, 550], src: [] },
+  filler: { label: 'Filler (1 ml)', prices: [120, 180, 560, 700], src: [['Dr Rehab Zakaria','https://dr-rehabzakaria.com/blog/aesthetic-injectable-prices-in-egypt-2026-the-complete-table/'],['ClinicCheck','https://www.cliniccheck.co.uk/blog/botox-fillers-abroad-uk-guide']] }
 };
 var countries = ['Egypt', 'Turkey', 'UK', 'US'];
 var cur = 'implant';

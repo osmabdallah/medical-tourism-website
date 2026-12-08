@@ -31,37 +31,8 @@
 </div>
 <input type="hidden" name="request_type" id="b-type" value="Book full package">
 
-<section class="sect" id="sect-service">
-<h2 style="font-size: 22px">What service are you looking for? <span class="req">*</span></h2>
-<p style="font-size: 15px; color: #6B4A3E">Tick all that apply.</p>
-<h3 style="font-size: 17px; margin-top: 4px">Dental</h3>
-<div role="group" aria-label="Dental" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px">
-<label class="svc"><input type="checkbox" name="service" value="Dental implants"><span class="box" aria-hidden="true">✓</span>Dental implants</label>
-<label class="svc"><input type="checkbox" name="service" value="Veneers"><span class="box" aria-hidden="true">✓</span>Veneers</label>
-<label class="svc"><input type="checkbox" name="service" value="Crowns and bridges"><span class="box" aria-hidden="true">✓</span>Crowns and bridges</label>
-<label class="svc"><input type="checkbox" name="service" value="Teeth whitening"><span class="box" aria-hidden="true">✓</span>Teeth whitening</label>
-<label class="svc"><input type="checkbox" name="service" value="Root canal"><span class="box" aria-hidden="true">✓</span>Root canal</label>
-<label class="svc"><input type="checkbox" name="service" value="Wisdom tooth removal"><span class="box" aria-hidden="true">✓</span>Wisdom tooth removal</label>
-</div>
-<h3 style="font-size: 17px; margin-top: 4px">Skin</h3>
-<div role="group" aria-label="Skin" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px">
-<label class="svc"><input type="checkbox" name="service" value="Botox"><span class="box" aria-hidden="true">✓</span>Botox</label>
-<label class="svc"><input type="checkbox" name="service" value="Dermal fillers"><span class="box" aria-hidden="true">✓</span>Dermal fillers</label>
-<label class="svc"><input type="checkbox" name="service" value="Laser hair removal"><span class="box" aria-hidden="true">✓</span>Laser hair removal</label>
-<label class="svc"><input type="checkbox" name="service" value="Laser skin resurfacing"><span class="box" aria-hidden="true">✓</span>Laser skin resurfacing</label>
-<label class="svc"><input type="checkbox" name="service" value="Chemical peel"><span class="box" aria-hidden="true">✓</span>Chemical peel</label>
-<label class="svc"><input type="checkbox" name="service" value="Acne and scar treatment"><span class="box" aria-hidden="true">✓</span>Acne and scar treatment</label>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px">
-<label class="svc"><input type="checkbox" name="service" value="Other specialties" id="b-other"><span class="box" aria-hidden="true">✓</span>Other specialties</label>
-</div>
-<div class="field">
-<label for="b-details">Describe the treatment you want <span class="req">*</span></label>
-<textarea id="b-details" name="details"></textarea>
-</div>
-</section>
-
-<section class="sect" id="sect-parts" hidden>
+<div id="step1" hidden style="display: flex; flex-direction: column; gap: 24px">
+<section class="sect" id="sect-parts">
 <h2 style="font-size: 22px">What should we arrange for you? <span class="req">*</span></h2>
 <p style="font-size: 15px; color: #6B4A3E">Everything is included. Untick what you don't need.</p>
 <div role="group" aria-label="What to arrange" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px">
@@ -73,7 +44,44 @@
 </div>
 </section>
 
-<section style="display: flex; flex-direction: column; gap: 12px">
+<p class="errbox" id="errbox1" role="alert" hidden>Please tick at least one thing for us to arrange.</p>
+<button class="btn wide" type="button" id="next-btn">Continue</button>
+</div>
+<div id="step2" style="display: flex; flex-direction: column; gap: 24px">
+<a href="#" id="back-step1" hidden style="font-weight: 600; font-size: 15px">← Back to step 1</a>
+<section class="sect" id="sect-service">
+<h2 style="font-size: 22px">What service are you looking for? <span class="req">*</span></h2>
+<p style="font-size: 15px; color: #6B4A3E">Tick all that apply.</p>
+<h3 style="font-size: 17px; margin-top: 4px">Dental</h3>
+<div role="group" aria-label="Dental" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px">
+<label class="svc"><input type="checkbox" name="service" value="Teeth whitening"><span class="box" aria-hidden="true">✓</span>Teeth whitening</label>
+<label class="svc"><input type="checkbox" name="service" value="Dental fillings"><span class="box" aria-hidden="true">✓</span>Dental fillings</label>
+<label class="svc"><input type="checkbox" name="service" value="Root canal"><span class="box" aria-hidden="true">✓</span>Root canal</label>
+<label class="svc"><input type="checkbox" name="service" value="Wisdom tooth removal"><span class="box" aria-hidden="true">✓</span>Wisdom tooth removal</label>
+<label class="svc"><input type="checkbox" name="service" value="Veneers"><span class="box" aria-hidden="true">✓</span>Veneers</label>
+<label class="svc"><input type="checkbox" name="service" value="Crowns and bridges"><span class="box" aria-hidden="true">✓</span>Crowns and bridges</label>
+<label class="svc"><input type="checkbox" name="service" value="Dental implants"><span class="box" aria-hidden="true">✓</span>Dental implants</label>
+</div>
+<h3 style="font-size: 17px; margin-top: 4px">Skin</h3>
+<div role="group" aria-label="Skin" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px">
+<label class="svc"><input type="checkbox" name="service" value="Botox"><span class="box" aria-hidden="true">✓</span>Botox</label>
+<label class="svc"><input type="checkbox" name="service" value="Laser hair removal"><span class="box" aria-hidden="true">✓</span>Laser hair removal</label>
+<label class="svc"><input type="checkbox" name="service" value="Dermal fillers"><span class="box" aria-hidden="true">✓</span>Dermal fillers</label>
+<label class="svc"><input type="checkbox" name="service" value="Acne and scar treatment"><span class="box" aria-hidden="true">✓</span>Acne and scar treatment</label>
+<label class="svc"><input type="checkbox" name="service" value="Laser skin resurfacing"><span class="box" aria-hidden="true">✓</span>Laser skin resurfacing</label>
+<label class="svc"><input type="checkbox" name="service" value="Chemical peel"><span class="box" aria-hidden="true">✓</span>Chemical peel</label>
+</div>
+<h3 style="font-size: 17px; margin-top: 4px">Other specialties</h3>
+<div role="group" aria-label="Other specialties" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px">
+<label class="svc"><input type="checkbox" name="service" value="Other specialties" id="b-other"><span class="box" aria-hidden="true">✓</span>Another specialty</label>
+</div>
+<div class="field">
+<label for="b-details">Describe the treatment you want <span class="req">*</span></label>
+<textarea id="b-details" name="details"></textarea>
+</div>
+</section>
+
+<section id="sect-pkg" style="display: flex; flex-direction: column; gap: 12px">
 <h2 style="font-size: 20px" id="pkg-label">Your package <span class="req">*</span></h2>
 <div role="radiogroup" aria-labelledby="pkg-label" style="display: flex; flex-wrap: wrap; gap: 12px">
 <label class="chip t0"><input type="radio" name="package" value="Basic">Basic</label><label class="chip t1"><input type="radio" name="package" value="Premium">Premium</label><label class="chip t2"><input type="radio" name="package" value="Luxury">Luxury</label>
@@ -101,8 +109,9 @@
 </section>
 
 <p class="errbox" id="errbox" role="alert" hidden></p>
-<button class="btn wide" type="submit" id="submit-btn">Send booking request</button>
+<button class="btn wide" type="submit" id="submit-btn">Request quote</button>
 <p style="font-size: 13px; color: #6B4A3E; text-align: center">Free and no obligation. We reply with a quote within 24 hours.</p>
+</div>
 </form>
 
 <div id="done" hidden style="background: #FFF1E0; border-radius: 28px; padding: 48px 36px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
