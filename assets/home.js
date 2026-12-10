@@ -17,7 +17,7 @@ var data = {
   peel: { label: "Chemical peel", prices: [20, 170, 130, null, 90, 160, null] }
 };
 var countries = ['Egypt', 'Turkey', 'UK', 'US', 'Germany', 'UAE', 'Saudi Arabia'];
-var cur = 'implants';
+var cur = 'whitening';
 function render(){
   var a = data[cur], have = a.prices.filter(function(v){return v!=null;}), max = Math.max.apply(null, have);
   document.getElementById('proc-buttons').innerHTML = Object.keys(data).map(function(k){return '<button type="button" class="pill'+(k===cur?' on':'')+'" aria-pressed="'+(k===cur)+'" data-p="'+k+'">'+data[k].label+'</button>';}).join('');
