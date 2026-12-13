@@ -1,0 +1,91 @@
+(function(){
+var $ = function(id){ return document.getElementById(id); };
+var q = new URLSearchParams(location.search);
+var next = q.get('next') === 'book' ? 'book.html' + (q.get('package') ? '?package=' + encodeURIComponent(q.get('package')) : '') : 'account.html';
+var here = location.href.split('#')[0].split('?')[0];
+var base = here.replace(/[^\/]*$/, '');
+var magic = false;
+var going = false;
+function go(url){ if (going) return; going = true; location.replace(url); }
+
+if (!CA.configured) { $('login-box').hidden = true; $('login-off').hidden = false; return; }
+
+function show(id){ ['f-login', 'f-signup', 'f-newpw', 'sent'].forEach(function(x){ $(x).hidden = x !== id; }); }
+function tab(name){
+  document.querySelectorAll('.acct-tab').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === name); });
+  show(name === 'signup' ? 'f-signup' : 'f-login');
+}
+document.querySelectorAll('.acct-tab').forEach(function(b){ b.addEventListener('click', function(){ tab(b.dataset.tab); }); });
+if (q.get('tab') === 'signup') tab('signup');
+
+function err(id, e){ $(id).hidden = !e; $(id).textContent = e ? friendly(e.message || e) : ''; }
+function friendly(m){
+  if (/Invalid login/i.test(m)) return 'That email and password don’t match. Try again, or use "Email me a login link".';
+  if (/not confirmed/i.test(m)) return 'Please confirm your email first: open the link we sent you.';
+  if (/already registered/i.test(m)) return 'There’s already an account with this email. Log in instead.';
+  if (/rate limit|too many/i.test(m)) return 'Too many attempts. Please wait a few minutes and try again.';
+  return m;
+}
+function busy(btn, on, label){ btn.disabled = on; if (label) btn.textContent = label; }
+function sent(text){ $('sent-text').textContent = text; show('sent'); }
+$('sent-back').addEventListener('click', function(){ tab('login'); });
+
+$('l-magic').addEventListener('click', function(){
+  magic = !magic;
+  $('l-pw-field').hidden = magic;
+  $('l-btn').textContent = magic ? 'Email me a login link' : 'Log in';
+  this.textContent = magic ? 'Log in with a password instead' : 'Email me a login link instead';
+});
+
+CA.ready.then(function(db){
+  // Already signed in?
+  db.auth.getSession().then(function(r){ if (r.data.session && !location.hash.match(/type=recovery/)) go(next); });
+  db.auth.onAuthStateChange(function(event){
+    if (event === 'PASSWORD_RECOVERY') { document.querySelector('.acct-tabs').hidden = true; show('f-newpw'); }
+    else if (event === 'SIGNED_IN' && $('f-newpw').hidden) go(next);
+  });
+
+  $('f-login').addEventListener('submit', function(e){
+    e.preventDefault(); err('l-err');
+    var email = $('l-email').value.trim();
+    if (!/.+@.+\..+/.test(email)) { err('l-err', 'Please enter your email.'); return; }
+    var btn = $('l-btn'); busy(btn, true);
+    var p = magic
+      ? db.auth.signInWithOtp({ email: email, options: { emailRedirectTo: base + next } }).then(function(r){
+          if (r.error) throw r.error; sent('We’ve sent a login link to ' + email + '. Open it on this device to log in.'); })
+      : db.auth.signInWithPassword({ email: email, password: $('l-pw').value }).then(function(r){ if (r.error) throw r.error; go(next); });
+    p.catch(function(x){ err('l-err', x); }).then(function(){ busy(btn, false); });
+  });
+
+  $('l-forgot').addEventListener('click', function(){
+    var email = $('l-email').value.trim();
+    if (!/.+@.+\..+/.test(email)) { err('l-err', 'Enter your email above first, then press "Forgot your password?" again.'); return; }
+    db.auth.resetPasswordForEmail(email, { redirectTo: base + 'login.html' }).then(function(r){
+      if (r.error) err('l-err', r.error); else sent('If there’s an account for ' + email + ', we’ve sent a link to choose a new password.');
+    });
+  });
+
+  $('f-signup').addEventListener('submit', function(e){
+    e.preventDefault(); err('s-err');
+    var name = $('s-name').value.trim(), email = $('s-email').value.trim(), pw = $('s-pw').value;
+    if (!name) { err('s-err', 'Please enter your name.'); return; }
+    if (!/.+@.+\..+/.test(email)) { err('s-err', 'Please enter your email.'); return; }
+    if (pw.length < 8) { err('s-err', 'Your password needs at least 8 characters.'); return; }
+    var btn = $('s-btn'); busy(btn, true);
+    db.auth.signUp({ email: email, password: pw, options: { data: { full_name: name }, emailRedirectTo: base + next } })
+      .then(function(r){
+        if (r.error) throw r.error;
+        if (r.data.session) { go(next); return; }
+        sent('Almost done: we’ve sent an email to ' + email + '. Open the link in it to confirm your account.');
+      })
+      .catch(function(x){ err('s-err', x); }).then(function(){ busy(btn, false); });
+  });
+
+  $('f-newpw').addEventListener('submit', function(e){
+    e.preventDefault(); err('n-err');
+    var pw = $('n-pw').value;
+    if (pw.length < 8) { err('n-err', 'Your password needs at least 8 characters.'); return; }
+    db.auth.updateUser({ password: pw }).then(function(r){ if (r.error) err('n-err', r.error); else go('account.html'); });
+  });
+});
+})();

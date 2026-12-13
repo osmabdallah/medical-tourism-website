@@ -81,3 +81,5 @@ a.cust{display:block;text-decoration:none}
 .svc .other-text.err{border-color:#C63F1E;background:#FFF4F1}
 .svc-other>label{font:600 16px 'Figtree',sans-serif;color:#2A1A14}
 .svc-other:has(.other-text:focus-visible){outline:none}
+
+.acct-note{background:#FFF6EC;border:1.5px solid #F0DCC6;border-radius:16px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:15px;color:#4A3029}
