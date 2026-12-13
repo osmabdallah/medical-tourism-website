@@ -111,6 +111,24 @@ function paint(){
 form.addEventListener('input', function(){ if (tried) paint(); });
 form.addEventListener('change', function(){ if (tried) paint(); });
 
+// Everything the team needs, as one record for the database
+function payload(){
+  var val = function(id){ var el = $(id); return el && !el.disabled ? el.value.trim() : ''; };
+  var all = function(name){ return Array.prototype.map.call(form.querySelectorAll('input[name='+name+']:checked:not(:disabled)'), function(i){ return i.value; }); };
+  var airport = !$('f-airport-list').hidden ? (val('b-airport-list') === 'Other' ? val('b-airport-other') : val('b-airport-list')) : val('b-airport-text');
+  var picked = form.querySelector('input[name=package]:checked');
+  var heard = val('b-source') === 'Other' ? 'Other: ' + val('b-source-other') : val('b-source');
+  return {
+    request_type: $('b-type').value, arrange: all('arrange'), services: all('service'),
+    other_specialty: $('b-other').checked ? val('b-other-text') : '', details: val('b-details'),
+    package: picked ? picked.value : '', more_details: val('b-more'),
+    name: val('b-name'), email: val('b-email'), phone: val('b-phone'), country: val('b-country'), airport: airport,
+    travel_when: val('b-when'), arrival_date: val('b-date'), length_of_stay: val('b-length'),
+    people: val('b-people'), patients_count: $('f-patients').hidden ? '' : val('b-patients'), budget: val('b-budget'),
+    heard_about_us: heard, website: (form.querySelector('input[name=website]') || {}).value || ''
+  };
+}
+
 form.addEventListener('submit', function(e){
   e.preventDefault();
   tried = true;
@@ -120,10 +138,18 @@ form.addEventListener('submit', function(e){
     $('done-pkg').textContent = picked ? picked.value + ' package' : 'trip';
     form.hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
   };
-  if (!FORM_ENDPOINT) { done(); return; }
+  var CA = window.CA || {};
+  if (!FORM_ENDPOINT && !CA.configured) { done(); return; }
   var btn = $('submit-btn'); btn.disabled = true; btn.textContent = 'Sending...';
-  fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
-    .then(function(r){ if (!r.ok) throw new Error(); done(); })
+  var jobs = [];
+  if (CA.configured) jobs.push(CA.ready.then(function(db){
+    if (!db) throw new Error('offline');
+    return db.rpc('submit_quote_request', { p: payload() }).then(function(r){ if (r.error) throw r.error; });
+  }));
+  if (FORM_ENDPOINT) jobs.push(fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+    .then(function(r){ if (!r.ok) throw new Error(); }));
+  Promise.all(jobs)
+    .then(done)
     .catch(function(){
       btn.disabled = false; btn.textContent = 'Request quote';
       $('errbox').hidden = false; $('errbox').textContent = 'Something went wrong sending your request. Please try again, or message us on WhatsApp.';
