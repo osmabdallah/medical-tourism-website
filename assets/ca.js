@@ -2,6 +2,7 @@
 (function(){
 var cfg = window.CAREABROAD_CONFIG || {};
 var CA = window.CA = { configured: !!(cfg.supabaseUrl && cfg.supabaseKey) };
+CA.login = CA.configured && cfg.patientLogin !== false;
 var SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js';
 
 CA.ready = new Promise(function(resolve){
@@ -23,7 +24,7 @@ CA.session = function(){
 // Header: show "Log in" for visitors and "My trips" when signed in
 function paintHeader(session){
   document.querySelectorAll('[data-account-link]').forEach(function(a){
-    a.hidden = !CA.configured;
+    a.hidden = !CA.login;
     a.textContent = session ? 'My trips' : 'Log in';
     a.href = session ? 'account.html' : 'login.html';
   });

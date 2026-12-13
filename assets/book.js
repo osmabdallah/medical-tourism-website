@@ -65,7 +65,7 @@ function updatePatients(){
 var today = new Date(); $('b-date').min = today.toISOString().slice(0,10);
 
 // Logged in: say the request is saved to the account and fill in name/email. Guest: offer to log in.
-if (window.CA && CA.configured) CA.ready.then(function(db){
+if (window.CA && CA.login) CA.ready.then(function(db){
   if (!db) return;
   db.auth.getSession().then(function(r){
     var s = r.data.session, note = $('acct-note');
