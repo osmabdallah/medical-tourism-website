@@ -64,6 +64,25 @@ function updatePatients(){
 }
 var today = new Date(); $('b-date').min = today.toISOString().slice(0,10);
 
+// Logged in: say the request is saved to the account and fill in name/email. Guest: offer to log in.
+if (window.CA && CA.configured) CA.ready.then(function(db){
+  if (!db) return;
+  db.auth.getSession().then(function(r){
+    var s = r.data.session, note = $('acct-note');
+    note.hidden = false;
+    if (s) {
+      var name = (s.user.user_metadata || {}).full_name || '';
+      note.innerHTML = '<span>You\u2019re logged in as <b></b>. This request will be saved to your account.</span><a href="account.html">My trips</a>';
+      note.querySelector('b').textContent = s.user.email;
+      if (!$('b-email').value) $('b-email').value = s.user.email;
+      if (!$('b-name').value && name) $('b-name').value = name;
+    } else {
+      var back = 'login.html?next=book' + (pkg ? '&package=' + encodeURIComponent(pkg) : '');
+      note.innerHTML = '<span>Have an account? <a href="' + back + '">Log in</a> to keep this request with your trip plan, or just continue as a guest.</span>';
+    }
+  });
+});
+
 $('b-other-text').addEventListener('input', function(){ if (this.value.trim()) $('b-other').checked = true; });
 $('b-country').addEventListener('change', updateAirport);
 $('b-airport-list').addEventListener('change', updateOther);
