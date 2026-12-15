@@ -1,7 +1,9 @@
 (function(){
 var $ = function(id){ return document.getElementById(id); };
 var q = new URLSearchParams(location.search);
-var next = q.get('next') === 'book' ? 'book.html' + (q.get('package') ? '?package=' + encodeURIComponent(q.get('package')) : '') : 'account.html';
+var from = q.get('from') || '';
+if (from && from.charAt(0) !== '?') from = '';
+var next = q.get('next') === 'book' ? 'book.html' + (from || (q.get('package') ? '?package=' + encodeURIComponent(q.get('package')) : '')) : 'account.html';
 var here = location.href.split('#')[0].split('?')[0];
 var base = here.replace(/[^\/]*$/, '');
 var magic = false;

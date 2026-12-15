@@ -77,8 +77,22 @@ if (window.CA && CA.login) CA.ready.then(function(db){
       if (!$('b-email').value) $('b-email').value = s.user.email;
       if (!$('b-name').value && name) $('b-name').value = name;
     } else {
-      var back = 'login.html?next=book' + (pkg ? '&package=' + encodeURIComponent(pkg) : '');
+      var back = 'login.html?next=book&from=' + encodeURIComponent(location.search);
       note.innerHTML = '<span>Have an account? <a href="' + back + '">Log in</a> to keep this request with your trip plan, or just continue as a guest.</span>';
+      // Ask once per visit: log in, or carry on as a guest
+      if (sessionStorage.getItem('ca-guest')) return;
+      var box = document.createElement('div');
+      box.className = 'choice-overlay';
+      box.innerHTML = '<div class="choice-card" role="dialog" aria-modal="true" aria-labelledby="choice-title">' +
+        '<h2 id="choice-title">How would you like to continue?</h2>' +
+        '<p>Log in to follow your request, see your appointments and your trip plan in one place. Or carry on without an account.</p>' +
+        '<a class="btn" href="' + back + '">Log in</a>' +
+        '<a class="btn light" href="' + back + '&tab=signup">Create an account</a>' +
+        '<button type="button" class="choice-guest">Continue as guest</button></div>';
+      document.body.appendChild(box);
+      var guest = function(){ sessionStorage.setItem('ca-guest', '1'); box.remove(); };
+      box.querySelector('.choice-guest').addEventListener('click', guest);
+      box.querySelector('.choice-guest').focus();
     }
   });
 });
