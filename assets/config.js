@@ -7,5 +7,5 @@
 window.CAREABROAD_CONFIG = {
   supabaseUrl: 'https://ferjmahgdjsqikpkumta.supabase.co',
   supabaseKey: 'sb_publishable_eZCmQT7r6zA8q6qc3hH_Dw_0QpJmPjy',
-  patientLogin: false
+  patientLogin: true
 };

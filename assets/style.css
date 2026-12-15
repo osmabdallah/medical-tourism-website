@@ -83,3 +83,10 @@ a.cust{display:block;text-decoration:none}
 .svc-other:has(.other-text:focus-visible){outline:none}
 
 .acct-note{background:#FFF6EC;border:1.5px solid #F0DCC6;border-radius:16px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:15px;color:#4A3029}
+.choice-overlay{position:fixed;inset:0;background:rgba(42,26,20,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}
+.choice-card{background:#FFFFFF;border-radius:24px;padding:32px 28px 24px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 20px 60px rgba(42,26,20,.25)}
+.choice-card h2{margin:0;font:700 24px/1.25 'Plus Jakarta Sans',system-ui,sans-serif;color:#2A1A14}
+.choice-card p{margin:0 0 8px;font-family:'Figtree',system-ui,sans-serif;color:#4A3029;font-size:15px;line-height:1.5}
+.choice-card .btn.light{border:1.5px solid #F0DCC6}
+.choice-guest{background:none;border:0;padding:10px;font:600 16px/1 'Figtree',system-ui,sans-serif;color:#C63F1E;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.choice-guest:focus:not(:focus-visible){outline:none}
