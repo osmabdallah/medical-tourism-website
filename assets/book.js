@@ -69,14 +69,13 @@ if (window.CA && CA.login) CA.ready.then(function(db){
   if (!db) return;
   db.auth.getSession().then(function(r){
     var s = r.data.session, note = $('acct-note');
-    note.hidden = false;
     if (s) {
       var name = (s.user.user_metadata || {}).full_name || '';
-      note.innerHTML = '<span>You\u2019re logged in as <b></b>. This request will be saved to your account.</span><a href="account.html">My trips</a>';
-      note.querySelector('b').textContent = s.user.email;
-      if (!$('b-email').value) $('b-email').value = s.user.email;
+      $('b-email').value = s.user.email;
+      $('b-email').readOnly = true;
       if (!$('b-name').value && name) $('b-name').value = name;
     } else {
+      note.hidden = false;
       var back = 'login.html?next=book&from=' + encodeURIComponent(location.search);
       note.innerHTML = '<span>Have an account? <a href="' + back + '">Log in</a> to keep this request with your trip plan, or just continue as a guest.</span>';
       // Ask once per visit: log in, or carry on as a guest
@@ -184,7 +183,7 @@ form.addEventListener('submit', function(e){
   Promise.all(jobs)
     .then(done)
     .catch(function(){
-      btn.disabled = false; btn.textContent = 'Request quote';
+      btn.disabled = false; btn.textContent = 'Book now';
       $('errbox').hidden = false; $('errbox').textContent = 'Something went wrong sending your request. Please try again, or message us on WhatsApp.';
     });
 });

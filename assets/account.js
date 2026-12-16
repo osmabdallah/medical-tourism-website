@@ -122,7 +122,7 @@ function start(db, session){
   }
 
   function renderRequests(reqs){
-    if (!reqs.length) { $('p-requests').innerHTML = '<p class="muted">No requests yet. <a href="book.html">Request a quote</a></p>'; return; }
+    if (!reqs.length) { $('p-requests').innerHTML = '<p class="muted">No requests yet. <a href="book.html">Book now</a></p>'; return; }
     $('p-requests').innerHTML = reqs.map(function(r){
       var at = STEPS.indexOf(r.status);
       var steps = r.status === 'Closed' ? '<p class="muted">This request is closed. If you’d like to try again, send a new request.</p>' :
