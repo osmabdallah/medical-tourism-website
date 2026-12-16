@@ -65,3 +65,8 @@
   .p-steps li{border-top:0;border-left:4px solid #EAD3BC;padding:2px 0 2px 10px}
   .p-profile{grid-template-columns:1fr}
 }
+
+.p-offer{margin-top:12px;background:#FFF6EC;border:1.5px solid #F0DCC6;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.p-offer-label{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#C63F1E}
+.p-offer-price{font-size:24px;color:#2A1A14}
+.p-offer p{margin:0;white-space:pre-line}
