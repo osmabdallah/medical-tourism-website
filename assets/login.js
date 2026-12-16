@@ -4,6 +4,8 @@ var q = new URLSearchParams(location.search);
 var from = q.get('from') || '';
 if (from && from.charAt(0) !== '?') from = '';
 var next = q.get('next') === 'book' ? 'book.html' + (from || (q.get('package') ? '?package=' + encodeURIComponent(q.get('package')) : '')) : 'account.html';
+if (next.indexOf('book.html') === 0) { try { localStorage.setItem('ca-next', JSON.stringify({ url: next, t: Date.now() })); } catch (e) {} }
+else { try { localStorage.removeItem('ca-next'); } catch (e) {} }
 var here = location.href.split('#')[0].split('?')[0];
 var base = here.replace(/[^\/]*$/, '');
 var magic = false;

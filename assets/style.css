@@ -90,3 +90,4 @@ a.cust{display:block;text-decoration:none}
 .choice-card .btn.light{border:1.5px solid #F0DCC6}
 .choice-guest{background:none;border:0;padding:10px;font:600 16px/1 'Figtree',system-ui,sans-serif;color:#C63F1E;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .choice-guest:focus:not(:focus-visible){outline:none}
+input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}

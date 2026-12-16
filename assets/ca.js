@@ -29,12 +29,23 @@ function paintHeader(session){
     a.href = session ? 'account.html' : 'login.html';
   });
 }
+// Someone who started booking, then logged in or created an account, goes back to the booking form
+function resume(session){
+  var page = location.pathname.split('/').pop();
+  if (!session || page === 'login.html') return;
+  var p = null;
+  try { p = JSON.parse(localStorage.getItem('ca-next') || 'null'); } catch (e) {}
+  if (!p) return;
+  localStorage.removeItem('ca-next');
+  if (page === 'book.html' || Date.now() - p.t > 2 * 864e5 || !/^book\.html(\?|$)/.test(p.url)) return;
+  location.replace(p.url);
+}
 document.addEventListener('DOMContentLoaded', function(){
   paintHeader(null);
   CA.ready.then(function(db){
     if (!db) return;
-    db.auth.getSession().then(function(r){ paintHeader(r.data.session); });
-    db.auth.onAuthStateChange(function(_e, s){ paintHeader(s); });
+    db.auth.getSession().then(function(r){ paintHeader(r.data.session); resume(r.data.session); });
+    db.auth.onAuthStateChange(function(_e, s){ paintHeader(s); resume(s); });
   });
 });
 })();
