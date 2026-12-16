@@ -74,6 +74,23 @@ if (window.CA && CA.login) CA.ready.then(function(db){
       $('b-email').value = s.user.email;
       $('b-email').readOnly = true;
       if (!$('b-name').value && name) $('b-name').value = name;
+      // Fill in what they told us last time
+      db.rpc('portal_me').then(function(res){
+        var me = res.data || {};
+        if (!$('b-name').value && me.full_name) $('b-name').value = me.full_name;
+        if (!$('b-phone').value && me.phone) $('b-phone').value = me.phone;
+        if (!$('b-country').value && me.country && [].some.call($('b-country').options, function(o){ return o.value === me.country; })) {
+          $('b-country').value = me.country; updateAirport();
+          if (me.airport) {
+            var list = $('b-airport-list');
+            if (!$('f-airport-list').hidden) {
+              if ([].some.call(list.options, function(o){ return o.value === me.airport; })) list.value = me.airport;
+              else { list.value = 'Other'; updateOther(); $('b-airport-other').value = me.airport; }
+            } else $('b-airport-text').value = me.airport;
+          }
+        }
+        if (typeof paint === 'function' && tried) paint();
+      });
     } else {
       note.hidden = false;
       var back = 'login.html?next=book&from=' + encodeURIComponent(location.search);
