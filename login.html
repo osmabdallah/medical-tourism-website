@@ -52,6 +52,7 @@
 <div class="field"><label for="s-name">Full name</label><input id="s-name" type="text" autocomplete="name" required placeholder="As on your passport"></div>
 <div class="field"><label for="s-email">Email</label><input id="s-email" type="email" autocomplete="email" required></div>
 <div class="field"><label for="s-pw">Password</label><input id="s-pw" type="password" autocomplete="new-password" minlength="8" required><span class="muted small">At least 8 characters</span></div>
+<div class="field"><label for="s-pw2">Confirm password</label><input id="s-pw2" type="password" autocomplete="new-password" minlength="8" required></div>
 <div class="errbox" id="s-err" hidden></div>
 <button class="btn wide" id="s-btn">Create account</button>
 <p class="muted small">If you've already sent us a request with this email, it will appear in your account once you confirm your email.</p>
@@ -59,6 +60,7 @@
 <form id="f-newpw" class="acct-form" novalidate hidden>
 <h1>Choose a new password</h1>
 <div class="field"><label for="n-pw">New password</label><input id="n-pw" type="password" autocomplete="new-password" minlength="8" required></div>
+<div class="field"><label for="n-pw2">Confirm new password</label><input id="n-pw2" type="password" autocomplete="new-password" minlength="8" required></div>
 <div class="errbox" id="n-err" hidden></div>
 <button class="btn wide">Save password</button>
 </form>

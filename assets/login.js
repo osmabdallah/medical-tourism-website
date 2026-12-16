@@ -26,6 +26,7 @@ function friendly(m){
   if (/not confirmed/i.test(m)) return 'Please confirm your email first: open the link we sent you.';
   if (/already registered/i.test(m)) return 'There’s already an account with this email. Log in instead.';
   if (/rate limit|too many/i.test(m)) return 'Too many attempts. Please wait a few minutes and try again.';
+  if (/error sending/i.test(m)) return 'We couldn’t send the email just now. Please try again later, or send us your request as a guest.';
   return m;
 }
 function busy(btn, on, label){ btn.disabled = on; if (label) btn.textContent = label; }
@@ -73,6 +74,7 @@ CA.ready.then(function(db){
     if (!name) { err('s-err', 'Please enter your name.'); return; }
     if (!/.+@.+\..+/.test(email)) { err('s-err', 'Please enter your email.'); return; }
     if (pw.length < 8) { err('s-err', 'Your password needs at least 8 characters.'); return; }
+    if (pw !== $('s-pw2').value) { err('s-err', 'The two passwords don\u2019t match.'); return; }
     var btn = $('s-btn'); busy(btn, true);
     db.auth.signUp({ email: email, password: pw, options: { data: { full_name: name }, emailRedirectTo: base + next } })
       .then(function(r){
@@ -87,6 +89,7 @@ CA.ready.then(function(db){
     e.preventDefault(); err('n-err');
     var pw = $('n-pw').value;
     if (pw.length < 8) { err('n-err', 'Your password needs at least 8 characters.'); return; }
+    if (pw !== $('n-pw2').value) { err('n-err', 'The two passwords don\u2019t match.'); return; }
     db.auth.updateUser({ password: pw }).then(function(r){ if (r.error) err('n-err', r.error); else go('account.html'); });
   });
 });
