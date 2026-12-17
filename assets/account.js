@@ -121,12 +121,12 @@ function start(db, session){
     }).join('');
   }
 
-  function offer(o){
+  function offer(o, status){
     if (!o) return '';
     var price = o.amount != null ? Number(o.amount).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + esc(o.currency || '') : '';
     return '<div class="p-offer"><span class="p-offer-label">Your offer</span>' + (price ? '<b class="p-offer-price">' + price + '</b>' : '') +
       (o.details ? '<p>' + esc(o.details) + '</p>' : '') +
-      '<p class="muted small">We hold this price for a few days. To confirm, message us below or on WhatsApp.</p></div>';
+      (status === 'Confirmed' || status === 'Closed' ? '' : '<p class="muted small">We hold this price for a few days. To confirm, message us below or on WhatsApp.</p>') + '</div>';
   }
 
   function renderRequests(reqs){
@@ -141,7 +141,7 @@ function start(db, session){
       return '<div class="p-req"><div class="p-req-head"><b>' + esc((r.services || []).join(', ') || 'Your request') + (r.other_specialty ? ' (' + esc(r.other_specialty) + ')' : '') + '</b>' +
         '<span class="muted small">' + esc(r.ref) + ' · sent ' + esc(fmt(r.created_at, { day: 'numeric', month: 'short', year: 'numeric' })) + '</span></div>' +
         '<p class="muted small">' + esc([r.package && r.package + ' package', r.arrival_date ? dateOnly(r.arrival_date) : r.travel_when, r.length_of_stay].filter(Boolean).join(' · ')) + '</p>' +
-        steps + (hint ? '<p class="small">' + hint + '</p>' : '') + offer(r.offer) + '</div>';
+        steps + (hint ? '<p class="small">' + hint + '</p>' : '') + offer(r.offer, r.status) + '</div>';
     }).join('');
   }
 
@@ -166,7 +166,8 @@ function start(db, session){
   $('p-profile').addEventListener('submit', function(e){
     e.preventDefault();
     call('portal_update_profile', { full_name: $('pr-name').value.trim(), phone: $('pr-phone').value.trim(), country: $('pr-country').value.trim() })
-      .then(function(){ $('pr-ok').hidden = false; setTimeout(function(){ $('pr-ok').hidden = true; }, 2500); load(); });
+      .then(function(){ $('pr-ok').textContent = 'Saved'; $('pr-ok').hidden = false; setTimeout(function(){ $('pr-ok').hidden = true; }, 2500); load(); })
+      .catch(function(){ $('pr-ok').textContent = 'Couldn’t save. Please try again.'; $('pr-ok').hidden = false; });
   });
 
   load();
