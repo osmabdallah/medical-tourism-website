@@ -107,3 +107,9 @@ input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}
 @media (max-width:420px){.cmp-row{grid-template-columns:92px 1fr 48px;gap:10px}.cmp-val{font-size:14px}}
 @media (max-width:520px){.pill.spec{padding:10px 14px;min-height:44px;font-size:14px}}
 .choice-card:focus{outline:none}
+.seg-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.pill.seg{display:inline-flex;align-items:center;gap:8px}
+.seg-n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#E85132;color:#FFFFFF;font-size:12px;font-weight:700}
+.pill.seg.on .seg-n{background:#FFFFFF;color:#2A1A14}
+.svc.call-tick{align-items:flex-start;line-height:1.4;background:#FFF6EC}
+.svc.call-tick .box{margin-top:2px}

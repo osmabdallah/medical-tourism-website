@@ -65,9 +65,11 @@
 <a href="#" id="back-step1" hidden style="font-weight: 600; font-size: 15px">← Back to step 1</a>
 <section class="sect" id="sect-service">
 <h2 style="font-size: 22px">What service are you looking for? <span class="req">*</span></h2>
-<p style="font-size: 15px; color: #6B4A3E">Tick all that apply.</p>
-<h3 style="font-size: 17px; margin-top: 4px">Dental</h3>
-<div role="group" aria-label="Dental" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px">
+<p style="font-size: 15px; color: #6B4A3E">Choose an area, then tick all the treatments you want.</p>
+<div class="seg-tabs" id="seg-tabs" role="group" aria-label="Area of treatment">
+<button type="button" class="pill seg" data-seg="dental" aria-pressed="false">Dental<span class="seg-n" hidden></span></button><button type="button" class="pill seg" data-seg="skin" aria-pressed="false">Skin<span class="seg-n" hidden></span></button><button type="button" class="pill seg" data-seg="cosmetic" aria-pressed="false">Cosmetic surgery<span class="seg-n" hidden></span></button><button type="button" class="pill seg" data-seg="weight" aria-pressed="false">Weight loss<span class="seg-n" hidden></span></button><button type="button" class="pill seg" data-seg="eyes" aria-pressed="false">Eye surgery<span class="seg-n" hidden></span></button><button type="button" class="pill seg" data-seg="fertility" aria-pressed="false">Fertility<span class="seg-n" hidden></span></button><button type="button" class="pill seg" data-seg="other" aria-pressed="false">Something else<span class="seg-n" hidden></span></button>
+</div>
+<div class="seg-panel" data-seg="dental" role="group" aria-label="Dental" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px" hidden>
 <label class="svc"><input type="checkbox" name="service" value="Root canal"><span class="box" aria-hidden="true">✓</span>Root canal</label>
 <label class="svc"><input type="checkbox" name="service" value="Wisdom tooth removal"><span class="box" aria-hidden="true">✓</span>Wisdom tooth removal</label>
 <label class="svc"><input type="checkbox" name="service" value="Veneers"><span class="box" aria-hidden="true">✓</span>Veneers</label>
@@ -78,8 +80,7 @@
 <label class="svc"><input type="checkbox" name="service" value="Dental fillings"><span class="box" aria-hidden="true">✓</span>Dental fillings</label>
 <label class="svc"><input type="checkbox" name="service" value="Dental implants"><span class="box" aria-hidden="true">✓</span>Dental implants</label>
 </div>
-<h3 style="font-size: 17px; margin-top: 4px">Skin</h3>
-<div role="group" aria-label="Skin" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px">
+<div class="seg-panel" data-seg="skin" role="group" aria-label="Skin" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px" hidden>
 <label class="svc"><input type="checkbox" name="service" value="Botox"><span class="box" aria-hidden="true">✓</span>Botox</label>
 <label class="svc"><input type="checkbox" name="service" value="Laser skin resurfacing"><span class="box" aria-hidden="true">✓</span>Laser skin resurfacing</label>
 <label class="svc"><input type="checkbox" name="service" value="Acne and scar treatment"><span class="box" aria-hidden="true">✓</span>Acne and scar treatment</label>
@@ -87,8 +88,49 @@
 <label class="svc"><input type="checkbox" name="service" value="Laser hair removal"><span class="box" aria-hidden="true">✓</span>Laser hair removal</label>
 <label class="svc"><input type="checkbox" name="service" value="Chemical peel"><span class="box" aria-hidden="true">✓</span>Chemical peel</label>
 </div>
-<h3 style="font-size: 17px; margin-top: 4px">Other specialties</h3>
-<div role="group" aria-label="Other specialties" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px">
+<div class="seg-panel" data-seg="cosmetic" role="group" aria-label="Cosmetic surgery" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px" hidden>
+<label class="svc"><input type="checkbox" name="service" value="Rhinoplasty"><span class="box" aria-hidden="true">✓</span>Rhinoplasty</label>
+<label class="svc"><input type="checkbox" name="service" value="Eyelid surgery"><span class="box" aria-hidden="true">✓</span>Eyelid surgery</label>
+<label class="svc"><input type="checkbox" name="service" value="Facelift"><span class="box" aria-hidden="true">✓</span>Facelift</label>
+<label class="svc"><input type="checkbox" name="service" value="Breast augmentation"><span class="box" aria-hidden="true">✓</span>Breast augmentation</label>
+<label class="svc"><input type="checkbox" name="service" value="Breast lift"><span class="box" aria-hidden="true">✓</span>Breast lift</label>
+<label class="svc"><input type="checkbox" name="service" value="Breast reduction"><span class="box" aria-hidden="true">✓</span>Breast reduction</label>
+<label class="svc"><input type="checkbox" name="service" value="Liposuction"><span class="box" aria-hidden="true">✓</span>Liposuction</label>
+<label class="svc"><input type="checkbox" name="service" value="Tummy tuck"><span class="box" aria-hidden="true">✓</span>Tummy tuck</label>
+<label class="svc"><input type="checkbox" name="service" value="BBL"><span class="box" aria-hidden="true">✓</span>BBL</label>
+<label class="svc"><input type="checkbox" name="service" value="Mommy makeover"><span class="box" aria-hidden="true">✓</span>Mommy makeover</label>
+<label class="svc"><input type="checkbox" name="service" value="Ear pinning"><span class="box" aria-hidden="true">✓</span>Ear pinning</label>
+<label class="svc"><input type="checkbox" name="service" value="Gynaecomastia"><span class="box" aria-hidden="true">✓</span>Gynaecomastia</label>
+<label class="svc"><input type="checkbox" name="service" value="Hair transplant (FUE)"><span class="box" aria-hidden="true">✓</span>Hair transplant (FUE)</label>
+</div>
+<div class="seg-panel" data-seg="weight" role="group" aria-label="Weight loss" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px" hidden>
+<label class="svc"><input type="checkbox" name="service" value="Gastric sleeve"><span class="box" aria-hidden="true">✓</span>Gastric sleeve</label>
+<label class="svc"><input type="checkbox" name="service" value="Gastric bypass"><span class="box" aria-hidden="true">✓</span>Gastric bypass</label>
+<label class="svc"><input type="checkbox" name="service" value="Mini gastric bypass"><span class="box" aria-hidden="true">✓</span>Mini gastric bypass</label>
+<label class="svc"><input type="checkbox" name="service" value="Gastric balloon"><span class="box" aria-hidden="true">✓</span>Gastric balloon</label>
+<label class="svc"><input type="checkbox" name="service" value="Gastric band"><span class="box" aria-hidden="true">✓</span>Gastric band</label>
+<label class="svc"><input type="checkbox" name="service" value="Endoscopic sleeve (ESG)"><span class="box" aria-hidden="true">✓</span>Endoscopic sleeve (ESG)</label>
+</div>
+<div class="seg-panel" data-seg="eyes" role="group" aria-label="Eye surgery" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px" hidden>
+<label class="svc"><input type="checkbox" name="service" value="LASIK"><span class="box" aria-hidden="true">✓</span>LASIK</label>
+<label class="svc"><input type="checkbox" name="service" value="PRK / LASEK"><span class="box" aria-hidden="true">✓</span>PRK / LASEK</label>
+<label class="svc"><input type="checkbox" name="service" value="SMILE"><span class="box" aria-hidden="true">✓</span>SMILE</label>
+<label class="svc"><input type="checkbox" name="service" value="Implantable contact lens (ICL)"><span class="box" aria-hidden="true">✓</span>Implantable contact lens (ICL)</label>
+<label class="svc"><input type="checkbox" name="service" value="Cataract surgery"><span class="box" aria-hidden="true">✓</span>Cataract surgery</label>
+<label class="svc"><input type="checkbox" name="service" value="Lens replacement"><span class="box" aria-hidden="true">✓</span>Lens replacement</label>
+<label class="svc"><input type="checkbox" name="service" value="Eye consultation"><span class="box" aria-hidden="true">✓</span>Eye consultation</label>
+</div>
+<div class="seg-panel" data-seg="fertility" role="group" aria-label="Fertility" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px" hidden>
+<label class="svc"><input type="checkbox" name="service" value="IVF"><span class="box" aria-hidden="true">✓</span>IVF</label>
+<label class="svc"><input type="checkbox" name="service" value="ICSI"><span class="box" aria-hidden="true">✓</span>ICSI</label>
+<label class="svc"><input type="checkbox" name="service" value="IVF with egg donation"><span class="box" aria-hidden="true">✓</span>IVF with egg donation</label>
+<label class="svc"><input type="checkbox" name="service" value="IUI"><span class="box" aria-hidden="true">✓</span>IUI</label>
+<label class="svc"><input type="checkbox" name="service" value="Egg freezing"><span class="box" aria-hidden="true">✓</span>Egg freezing</label>
+<label class="svc"><input type="checkbox" name="service" value="Embryo freezing"><span class="box" aria-hidden="true">✓</span>Embryo freezing</label>
+<label class="svc"><input type="checkbox" name="service" value="PGD / PGT"><span class="box" aria-hidden="true">✓</span>PGD / PGT</label>
+<label class="svc"><input type="checkbox" name="service" value="Fertility consultation"><span class="box" aria-hidden="true">✓</span>Fertility consultation</label>
+</div>
+<div class="seg-panel" data-seg="other" role="group" aria-label="Something else" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px" hidden>
 <div class="svc svc-other"><label style="display: flex; align-items: center; gap: 12px; cursor: pointer; white-space: nowrap"><input type="checkbox" name="service" value="Other specialties" id="b-other" aria-label="Another specialty"><span class="box" aria-hidden="true">✓</span></label><input class="other-text" id="b-other-text" name="other_specialty" type="text" aria-label="Which specialty?"></div>
 </div>
 <div class="field">
@@ -127,6 +169,8 @@
 </div>
 </section>
 
+<label class="svc call-tick" id="f-call"><input type="checkbox" name="call" id="b-call" value="Free 15-minute call"><span class="box" aria-hidden="true">✓</span><span><b>Book a free 15-minute call with a consultant</b> <span style="font-weight: 500; color: #6B4A3E">(optional)</span><br><span style="font-weight: 500; font-size: 15px; color: #4A3029">Talk through your treatment and travel goals before you decide.</span></span></label>
+
 <p class="errbox" id="errbox" role="alert" hidden></p>
 <button class="btn wide" type="submit" id="submit-btn">Book now</button>
 <p style="font-size: 13px; color: #6B4A3E; text-align: center">Free and no obligation. We reply with a quote within 24 hours.</p>
@@ -137,13 +181,14 @@
 <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#E85132"></circle><path d="M17 29l7 7 15-16" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <h1 style="font-size: clamp(30px, 3.6vw, 42px); line-height: 1.1">Request sent</h1>
 <p style="font-size: 18px; color: #4A3029; max-width: 32em">Thank you. We'll send your quote for the <span id="done-pkg">trip</span> on WhatsApp within 24 hours.</p>
-<a class="btn" href="./">Back to home</a>
+<p id="done-call" style="font-size: 18px; color: #4A3029; max-width: 32em" hidden>You asked for a free 15-minute call. <span id="done-call-text">We'll email you a link to book a time that suits you.</span></p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a class="btn" id="done-call-btn" href="#" target="_blank" rel="noopener" hidden>Pick a time for your call</a><a class="btn light" href="./">Back to home</a></div>
 </div>
 </main>
 <footer style="background: #2A1A14; color: #F3DFC8; padding: 56px 0 40px; border-top: 1px solid #4A3029">
 <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 32px; font-size: 15px">
 <div style="display: flex; flex-direction: column; gap: 8px"><span style="display: flex; align-items: center; gap: 10px"><svg width="50.0" height="28" viewBox="0 26 100 56" aria-hidden="true" style="flex:none"><path d="M4 70 L22 70 L27 60 L32 78 L37 70 L42 70 L64 30 L86 70 L96 70 M64 30 L70 70" fill="none" stroke="#E85132" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="font: 500 28px 'Cormorant Garamond', 'Cormorant Fallback', Georgia, serif; letter-spacing: 0.01em; color: #FFFFFF; line-height: 1">Care<i>Abroad</i></span></span><span>Treatment and travel in Egypt, booked as one.</span></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><strong style="color: #FFFFFF">Book</strong><a href="packages.html" style="color: #F3DFC8">All-inclusive packages</a><a href="book.html?customize=1" style="color: #F3DFC8">Customize your experience</a><a href="call.html" style="color: #F3DFC8">Free 15-minute call</a></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><strong style="color: #FFFFFF">Book</strong><a href="packages.html" style="color: #F3DFC8">All-inclusive packages</a><a href="book.html?customize=1" style="color: #F3DFC8">Customize your experience</a><a href="book.html?call=1" style="color: #F3DFC8">Free 15-minute call</a></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><strong style="color: #FFFFFF">For partners</strong><span>Join as a clinic</span><span>Tour operators and agents</span></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><strong style="color: #FFFFFF">Company</strong><a href="how-it-works.html" style="color: #F3DFC8">How it works</a><span>About us</span><span>Contact</span></div>
 </div>
