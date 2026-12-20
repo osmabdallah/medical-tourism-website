@@ -36,6 +36,26 @@ if (customize) {
   $('sect-parts').querySelectorAll('input').forEach(function(i){ i.disabled = true; });
 }
 if (q.get('other') === '1') $('b-other').checked = true;
+if (q.get('call') === '1') $('b-call').checked = true;
+
+// Services: choose an area first (Dental, Skin, ...), then tick treatments. Ticks are kept when switching area.
+var segTabs = $('seg-tabs');
+function paintSegs(open){
+  segTabs.querySelectorAll('.seg').forEach(function(b){
+    var on = b.dataset.seg === open, panel = form.querySelector('.seg-panel[data-seg="' + b.dataset.seg + '"]');
+    var n = panel.querySelectorAll('input[name=service]:checked').length;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    var badge = b.querySelector('.seg-n'); badge.hidden = !n; badge.textContent = n;
+    panel.hidden = !on;
+  });
+}
+var openSeg = (function(){
+  var first = form.querySelector('.seg-panel input[name=service]:checked');
+  return first ? first.closest('.seg-panel').dataset.seg : 'dental';
+})();
+segTabs.addEventListener('click', function(e){ var b = e.target.closest('.seg'); if (b){ openSeg = b.dataset.seg; paintSegs(openSeg); } });
+form.querySelectorAll('.seg-panel').forEach(function(p){ p.addEventListener('change', function(){ paintSegs(openSeg); }); });
+paintSegs(openSeg);
 var pkg = (q.get('package') || '').toLowerCase();
 form.querySelectorAll('input[name=package]').forEach(function(r){ if (r.value.toLowerCase() === pkg) r.checked = true; });
 
@@ -114,7 +134,7 @@ if (window.CA && CA.login) CA.ready.then(function(db){
   });
 });
 
-$('b-other-text').addEventListener('input', function(){ if (this.value.trim()) $('b-other').checked = true; });
+$('b-other-text').addEventListener('input', function(){ if (this.value.trim()) $('b-other').checked = true; paintSegs(openSeg); });
 $('b-country').addEventListener('change', updateAirport);
 $('b-airport-list').addEventListener('change', updateOther);
 $('b-when').addEventListener('change', updateDate);
@@ -169,7 +189,7 @@ function payload(){
   var picked = form.querySelector('input[name=package]:checked');
   var heard = val('b-source') === 'Other' ? 'Other: ' + val('b-source-other') : val('b-source');
   return {
-    request_type: $('b-type').value, arrange: all('arrange'), services: all('service'),
+    request_type: $('b-type').value, arrange: all('arrange').concat($('b-call').checked ? ['Free 15-minute call'] : []), services: all('service'),
     other_specialty: $('b-other').checked ? val('b-other-text') : '', details: val('b-details'),
     package: picked ? picked.value : '', more_details: val('b-more'),
     name: val('b-name'), email: val('b-email'), phone: val('b-phone'), country: val('b-country'), airport: airport,
@@ -186,8 +206,15 @@ form.addEventListener('submit', function(e){
   var picked = form.querySelector('input[name=package]:checked');
   var done = function(){
     $('done-pkg').textContent = picked ? picked.value + ' package' : 'trip';
+    // Free call: link to the calendar booking page once one is set in assets/config.js (callBookingUrl)
+    var callUrl = (window.CAREABROAD_CONFIG || {}).callBookingUrl || '';
+    $('done-call').hidden = !$('b-call').checked;
+    if ($('b-call').checked && /^https:\/\//.test(callUrl)) {
+      $('done-call-text').textContent = 'Pick a time that suits you below.';
+      $('done-call-btn').href = callUrl; $('done-call-btn').hidden = false;
+    }
     form.hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
-    if (window.caTrack) window.caTrack('Booking request sent', { package: picked ? picked.value : 'none', customized: customize ? 'yes' : 'no' });
+    if (window.caTrack) window.caTrack('Booking request sent', { package: picked ? picked.value : 'none', customized: customize ? 'yes' : 'no', call: $('b-call').checked ? 'yes' : 'no' });
   };
   var CA = window.CA || {};
   if (!FORM_ENDPOINT && !CA.configured) { done(); return; }
