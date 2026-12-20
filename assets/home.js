@@ -63,9 +63,7 @@ var spec = 0, proc = 0;
 function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 function compare(egypt, other){
   var r = other / egypt;
-  if (r >= 1.15) return (r >= 10 ? Math.round(r) : r.toFixed(1).replace(/\.0$/, '')) + '× the price';
-  if (r > 0.87) return 'About the same';
-  return Math.round((1 - r) * 100) + '% less';
+  return (r >= 10 ? Math.round(r) : r.toFixed(1).replace(/\.0$/, '')) + '×';
 }
 function render(){
   var s = specialties[spec], item = s.items[proc], prices = item[1];
@@ -80,7 +78,7 @@ function render(){
   document.getElementById('price-rows').innerHTML = countries.map(function(c, i){
     if (prices[i] == null) return '';
     var w = Math.max(4, Math.round(prices[i] / max * 100));
-    var label = i === 0 ? 'With us' : compare(prices[0], prices[i]);
+    var label = i === 0 ? '' : compare(prices[0], prices[i]);
     return '<div class="cmp-row"><span style="font-weight: 600">' + c + '</span><div class="cmp-track"><div class="' + (i === 0 ? 'bar-egypt' : 'bar-other') + '" style="height: 100%; border-radius: 999px; width: ' + w + '%"></div></div><span class="cmp-val' + (i === 0 ? ' us' : '') + '">' + label + '</span></div>';
   }).join('');
   var others = have.slice(1), avg = others.reduce(function(a, v){ return a + v; }, 0) / others.length;

@@ -103,10 +103,10 @@ input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}
 .pill .req{font-weight:500;font-size:12px;opacity:.8}
 .spec-note{font-size:15px;color:#4A3029}
 .cmp-head{display:flex;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B4A3E}
-.cmp-row{display:grid;grid-template-columns:104px 1fr 118px;gap:14px;align-items:center}
+.cmp-row{display:grid;grid-template-columns:104px 1fr 56px;gap:14px;align-items:center}
 .cmp-track{height:18px;background:#F6E6D4;border-radius:999px;overflow:hidden}
 .cmp-val{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
 .cmp-val.us{color:#C63F1E}
-@media (max-width:420px){.cmp-row{grid-template-columns:84px 1fr 96px;gap:10px}.cmp-val{font-size:14px}}
+@media (max-width:420px){.cmp-row{grid-template-columns:92px 1fr 48px;gap:10px}.cmp-val{font-size:14px}}
 .pill.spec.on .req{color:#FFFFFF;opacity:.9}
 @media (max-width:520px){.pill.spec{padding:10px 14px;min-height:44px;font-size:14px}.pill .req{display:none}.spec-tabs::after{content:"Cosmetic surgery, weight loss, eye surgery and fertility are on request.";flex-basis:100%;font-size:13px;color:#6B4A3E}}
