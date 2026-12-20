@@ -106,3 +106,4 @@ input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}
 .cmp-val.us{color:#C63F1E}
 @media (max-width:420px){.cmp-row{grid-template-columns:92px 1fr 48px;gap:10px}.cmp-val{font-size:14px}}
 @media (max-width:520px){.pill.spec{padding:10px 14px;min-height:44px;font-size:14px}}
+.choice-card:focus{outline:none}

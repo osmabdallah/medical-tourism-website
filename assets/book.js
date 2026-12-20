@@ -99,7 +99,7 @@ if (window.CA && CA.login) CA.ready.then(function(db){
       if (sessionStorage.getItem('ca-guest')) return;
       var box = document.createElement('div');
       box.className = 'choice-overlay';
-      box.innerHTML = '<div class="choice-card" role="dialog" aria-modal="true" aria-labelledby="choice-title">' +
+      box.innerHTML = '<div class="choice-card" role="dialog" aria-modal="true" aria-labelledby="choice-title" tabindex="-1">' +
         '<h2 id="choice-title">How would you like to continue?</h2>' +
         '<p>Log in to follow your request, see your appointments and your trip plan in one place. Or carry on without an account.</p>' +
         '<a class="btn" href="' + back + '">Log in</a>' +
@@ -108,7 +108,8 @@ if (window.CA && CA.login) CA.ready.then(function(db){
       document.body.appendChild(box);
       var guest = function(){ sessionStorage.setItem('ca-guest', '1'); box.remove(); };
       box.querySelector('.choice-guest').addEventListener('click', guest);
-      box.querySelector('.choice-guest').focus();
+      // Focus the window itself, not a button, so no button opens with a focus ring around it
+      box.querySelector('.choice-card').focus();
     }
   });
 });
