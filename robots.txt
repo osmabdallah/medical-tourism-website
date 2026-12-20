@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://osmabdallah.github.io/medical-tourism-website/sitemap.xml
+Sitemap: https://care-abroad.com/sitemap.xml
