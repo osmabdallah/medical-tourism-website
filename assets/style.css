@@ -100,7 +100,6 @@ input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}
 .spec-tabs{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:14px;border-bottom:1px solid #F3DFC8}
 .pill.spec{font-weight:700;border-color:#E85132;color:#C63F1E}
 .pill.spec.on{background:#E85132;border-color:#E85132;color:#FFFFFF}
-.cmp-head{display:flex;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B4A3E}
 .cmp-row{display:grid;grid-template-columns:104px 1fr 56px;gap:14px;align-items:center}
 .cmp-track{height:18px;background:#F6E6D4;border-radius:999px;overflow:hidden}
 .cmp-val{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
