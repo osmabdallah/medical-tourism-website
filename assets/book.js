@@ -186,6 +186,7 @@ form.addEventListener('submit', function(e){
   var done = function(){
     $('done-pkg').textContent = picked ? picked.value + ' package' : 'trip';
     form.hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
+    if (window.caTrack) window.caTrack('Booking request sent', { package: picked ? picked.value : 'none', customized: customize ? 'yes' : 'no' });
   };
   var CA = window.CA || {};
   if (!FORM_ENDPOINT && !CA.configured) { done(); return; }

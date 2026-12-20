@@ -5,8 +5,16 @@ var CA = window.CA = { configured: !!(cfg.supabaseUrl && cfg.supabaseKey) };
 CA.login = CA.configured && cfg.patientLogin !== false;
 var SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js';
 
+// Pages that only need the login state for the header link load the database library after the page
+// has finished loading, so it never slows down the first view.
+var page = location.pathname.split('/').pop() || 'index.html';
+var needsDbNow = /^(book|login|account)\.html$/.test(page);
 CA.ready = new Promise(function(resolve){
   if (!CA.configured) { resolve(null); return; }
+  if (needsDbNow || document.readyState === 'complete') inject(resolve);
+  else window.addEventListener('load', function(){ setTimeout(function(){ inject(resolve); }, 300); });
+});
+function inject(resolve){
   var s = document.createElement('script');
   s.src = SDK; s.async = true;
   s.onload = function(){
@@ -15,7 +23,7 @@ CA.ready = new Promise(function(resolve){
   };
   s.onerror = function(){ resolve(null); };
   document.head.appendChild(s);
-});
+}
 
 CA.session = function(){
   return CA.ready.then(function(db){ return db ? db.auth.getSession().then(function(r){ return r.data.session; }) : null; });
@@ -31,7 +39,6 @@ function paintHeader(session){
 }
 // Someone who started booking, then logged in or created an account, goes back to the booking form
 function resume(session){
-  var page = location.pathname.split('/').pop();
   if (!session || page === 'login.html') return;
   var p = null;
   try { p = JSON.parse(localStorage.getItem('ca-next') || 'null'); } catch (e) {}
