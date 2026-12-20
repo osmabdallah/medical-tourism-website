@@ -22,7 +22,7 @@ var specialties = [
     ['Laser hair removal', [40, 30, 100, null, 60, 290, 90]],
     ['Chemical peel', [20, 170, 130, null, 90, 160, null]]
   ]},
-  { id: 'cosmetic', label: 'Cosmetic surgery', onRequest: true, items: [
+  { id: 'cosmetic', label: 'Cosmetic surgery', items: [
     ['Rhinoplasty', [1480, 3110, 6450, 5000, 4200, 5600, null]],
     ['Eyelid surgery', [1050, 2110, 4280, 2450, 2070, 4320, null]],
     ['Facelift', [2240, 4590, 7810, 6500, 5450, 9450, null]],
@@ -37,19 +37,19 @@ var specialties = [
     ['Gynaecomastia', [1030, 2900, 7310, 4000, 2730, 5800, null]],
     ['Hair transplant (FUE)', [500, 2000, 3900, 1400, null, null, null]]
   ]},
-  { id: 'weight', label: 'Weight loss', onRequest: true, items: [
+  { id: 'weight', label: 'Weight loss', items: [
     ['Gastric sleeve', [1190, 3320, 12290, 12650, null, 8310, null]],
     ['Gastric bypass', [1430, 4160, 12350, 17850, 7090, 11500, null]],
     ['Mini gastric bypass', [1660, 3800, 12350, null, null, 13500, null]],
     ['Gastric balloon', [1240, 2330, 5650, null, 1640, 4530, null]],
     ['Gastric band', [4260, 3650, 7120, 12400, 5450, 5400, null]]
   ]},
-  { id: 'eyes', label: 'Eye surgery', onRequest: true, items: [
+  { id: 'eyes', label: 'Eye surgery', items: [
     ['LASIK', [260, 1360, 2190, null, 1880, null, null]],
     ['PRK / LASEK', [170, 1220, 1810, null, 1080, null, null]],
     ['Cataract surgery', [230, 2060, 3240, null, 1070, null, null]]
   ]},
-  { id: 'fertility', label: 'Fertility', onRequest: true, items: [
+  { id: 'fertility', label: 'Fertility', items: [
     ['IVF', [1880, 3220, 4360, 7000, 1640, null, null]],
     ['ICSI', [2680, 2650, 4330, null, 1800, null, null]],
     ['IUI', [400, 890, 1090, null, 110, null, null]],
@@ -69,12 +69,11 @@ function render(){
   var s = specialties[spec], item = s.items[proc], prices = item[1];
   var have = prices.filter(function(v){ return v != null; }), max = Math.max.apply(null, have);
   document.getElementById('spec-buttons').innerHTML = specialties.map(function(x, i){
-    return '<button type="button" class="pill spec' + (i === spec ? ' on' : '') + '" aria-pressed="' + (i === spec) + '" data-s="' + i + '">' + esc(x.label) + (x.onRequest ? ' <span class="req">on request</span>' : '') + '</button>';
+    return '<button type="button" class="pill spec' + (i === spec ? ' on' : '') + '" aria-pressed="' + (i === spec) + '" data-s="' + i + '">' + esc(x.label) + '</button>';
   }).join('');
   document.getElementById('proc-buttons').innerHTML = s.items.map(function(x, i){
     return '<button type="button" class="pill' + (i === proc ? ' on' : '') + '" aria-pressed="' + (i === proc) + '" data-p="' + i + '">' + esc(x[0]) + '</button>';
   }).join('');
-  document.getElementById('spec-note').hidden = !s.onRequest;
   document.getElementById('price-rows').innerHTML = countries.map(function(c, i){
     if (prices[i] == null) return '';
     var w = Math.max(4, Math.round(prices[i] / max * 100));
