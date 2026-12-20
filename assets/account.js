@@ -17,14 +17,14 @@ function phone(n){
   return '<a href="tel:' + esc(d) + '">' + esc(n) + '</a> · <a href="https://wa.me/' + esc(d.replace(/^\+/, '')) + '" target="_blank" rel="noopener">WhatsApp</a>';
 }
 
-if (!CA.configured) { location.replace('index.html'); return; }
+if (!CA.configured) { location.replace('./'); return; }
 
 CA.ready.then(function(db){
   db.auth.getSession().then(function(r){
     if (!r.data.session) { location.replace('login.html'); return; }
     start(db, r.data.session);
   });
-  db.auth.onAuthStateChange(function(e){ if (e === 'SIGNED_OUT') location.replace('index.html'); });
+  db.auth.onAuthStateChange(function(e){ if (e === 'SIGNED_OUT') location.replace('./'); });
 });
 
 function start(db, session){
