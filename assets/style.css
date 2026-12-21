@@ -113,3 +113,24 @@ input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}
 .pill.seg.on .seg-n{background:#FFFFFF;color:#2A1A14}
 .svc.call-tick{align-items:flex-start;line-height:1.4;background:#FFF6EC}
 .svc.call-tick .box{margin-top:2px}
+
+/* Price comparison page */
+.pc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.pc-stat{background:#FFFFFF;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 34px rgba(150,70,30,.08)}
+.pc-stat p:last-child{font-size:17px;font-weight:600;color:#4A3029}
+.pc-big{font:800 clamp(48px,5.4vw,64px)/1 'Plus Jakarta Sans','Jakarta Fallback',sans-serif;color:#E85132;letter-spacing:-0.03em}
+.pc-scroll{overflow-x:auto;background:#FFFFFF;border-radius:24px;border:1.5px solid #F0DCC6}
+.pc-table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px;font-variant-numeric:tabular-nums}
+.pc-table th,.pc-table td{padding:10px 14px;text-align:center;border-bottom:1px solid #F6E6D4;white-space:nowrap}
+.pc-table thead th{font:700 14px 'Figtree','Figtree Fallback',sans-serif;color:#6B4A3E;background:#FFF6EC;position:sticky;top:0}
+.pc-table th[scope=row],.pc-table thead th:first-child{text-align:left;font-weight:600;color:#2A1A14;position:sticky;left:0;background:#FFFFFF}
+.pc-table thead th:first-child{background:#FFF6EC}
+.pc-table .pc-spec th{text-align:left;font:700 13px 'Figtree','Figtree Fallback',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#B43A1B;background:#FFFBF6;padding-top:16px}
+.pc-table .pc-save{font-weight:800;color:#C63F1E}
+.pc-table td{font-weight:600}
+.pc-table td.h0{color:#8A7065}
+.pc-table td.h1{background:#FFF6EC}
+.pc-table td.h2{background:#FDE3CF}
+.pc-table td.h3{background:#F9C4A8}
+.pc-table td.h4{background:#F08D79;color:#2A1A14}
+.pc-table td.na{color:#C9B3A3}

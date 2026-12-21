@@ -11,6 +11,7 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves it straig
 | Homepage | `index.html` |
 | Packages | `packages.html` |
 | Doctors and clinics | `clinics.html` |
+| Price comparison | `price-comparison.html` |
 | How it works | `how-it-works.html` |
 | Book now / Customize | `book.html` (`?package=luxury&customize=1`) |
 
