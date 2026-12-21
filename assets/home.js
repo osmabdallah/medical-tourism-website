@@ -81,7 +81,10 @@ function render(){
     return '<div class="cmp-row"><span style="font-weight: 600">' + c + '</span><div class="cmp-track"><div class="' + (i === 0 ? 'bar-egypt' : 'bar-other') + '" style="height: 100%; border-radius: 999px; width: ' + w + '%"></div></div><span class="cmp-val' + (i === 0 ? ' us' : '') + '">' + label + '</span></div>';
   }).join('');
   var others = have.slice(1), avg = others.reduce(function(a, v){ return a + v; }, 0) / others.length;
-  document.getElementById('saving').textContent = Math.round((1 - prices[0] / avg) * 100) + '%';
+  var pct = Math.round((1 - prices[0] / avg) * 100) + '%';
+  document.getElementById('saving').textContent = pct;
+  var q = document.getElementById('cmp-question');
+  if (q) q.textContent = item[0] + ' for ' + pct + ' less?';
 }
 document.getElementById('cmp-count').textContent = specialties.reduce(function(n, s){ return n + s.items.length; }, 0);
 document.getElementById('spec-buttons').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ spec = +b.dataset.s; proc = 0; render(); } });
