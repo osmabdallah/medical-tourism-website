@@ -14,7 +14,7 @@ if (customize) {
   $('form-title').textContent = 'Customize your experience';
   $('form-intro').hidden = true;
   $('b-type').value = 'Customize your experience';
-  document.title = 'Customize your experience | CareAbroad';
+  document.title = 'CareAbroad | Better care. Lower price. A holiday on top.';
   $('pkg-label').innerHTML = 'Choose your package <span class="req">*</span>';
   $('step2').insertBefore($('sect-pkg'), $('sect-service'));
   $('step1').hidden = false; $('step2').hidden = true;
