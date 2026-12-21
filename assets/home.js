@@ -59,8 +59,6 @@ var specialties = [
   ]}
 ];
 var countries = ['Egypt', 'Turkey', 'UK', 'US', 'Germany', 'UAE', 'Saudi Arabia'];
-window.CA_PRICES = { specialties: specialties, countries: countries };
-if (!document.getElementById('spec-buttons')) return;
 var spec = 0, proc = 0;
 function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 function compare(egypt, other){
