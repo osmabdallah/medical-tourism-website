@@ -88,7 +88,7 @@ var today = new Date(); $('b-date').min = today.toISOString().slice(0,10);
 if (window.CA && CA.login) CA.ready.then(function(db){
   if (!db) return;
   db.auth.getSession().then(function(r){
-    var s = r.data.session, note = $('acct-note');
+    var s = r.data.session;
     if (s) {
       var name = (s.user.user_metadata || {}).full_name || '';
       $('b-email').value = s.user.email;
@@ -112,9 +112,7 @@ if (window.CA && CA.login) CA.ready.then(function(db){
         if (typeof paint === 'function' && tried) paint();
       });
     } else {
-      note.hidden = false;
       var back = 'login.html?next=book&from=' + encodeURIComponent(location.search);
-      note.innerHTML = '<span>Have an account? <a href="' + back + '">Log in</a> to keep this request with your trip plan, or just continue as a guest.</span>';
       // Ask once per visit: log in, or carry on as a guest
       if (sessionStorage.getItem('ca-guest')) return;
       var box = document.createElement('div');
