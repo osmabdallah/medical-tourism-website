@@ -37,3 +37,7 @@ The full address appears in the page tags, `sitemap.xml` and `robots.txt`. It is
 ## Visitor statistics
 
 `assets/analytics.js` counts page views without cookies, plus two events: **Book now click** (every Book now or Customize button, with the page and package) and **Booking request sent** (package, and whether it was customized). It never sends names, emails or treatments. It is off until `analyticsProvider` and `analyticsSiteId` are filled in `assets/config.js`. Log in and My trips are never counted.
+
+## Making browsers fetch changed files
+
+Every page loads its CSS and JavaScript with `?v=<date>` on the end (for example `assets/home.js?v=20261221`). GitHub Pages lets browsers keep files for 10 minutes, so after changing a file in `assets/`, change that date on every page (search and replace `?v=20261221`). Otherwise visitors can get the new page with the old script for a few minutes.
