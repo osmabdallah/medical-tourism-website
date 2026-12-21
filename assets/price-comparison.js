@@ -1,5 +1,5 @@
 (function(){
-// Headline figures and the full table on the Price comparison page.
+// Headline figures on the Price comparison page.
 // Uses the same figures as the homepage comparison (assets/home.js). No price is shown, only ratios.
 var data = window.CA_PRICES; if (!data) return;
 var specs = data.specialties, countries = data.countries;
@@ -22,19 +22,4 @@ set('uk', times(mean(uk)));
 set('max', times(max.r));
 set('max-note', 'the price of ' + esc(max.name.toLowerCase()) + ' in the ' + esc(max.country) + ', compared with Egypt');
 
-function tint(r){
-  if (r == null) return '';
-  if (r >= 8) return ' class="h4"'; if (r >= 4) return ' class="h3"'; if (r >= 2) return ' class="h2"'; if (r > 1) return ' class="h1"';
-  return ' class="h0"';
-}
-set('head', '<th scope="col">Treatment</th><th scope="col">Saving in Egypt</th>' + countries.slice(1).map(function(c){ return '<th scope="col">' + esc(c) + '</th>'; }).join(''));
-set('rows', specs.map(function(s){
-  return '<tr class="pc-spec"><th scope="rowgroup" colspan="' + (countries.length + 1) + '">' + esc(s.label) + '</th></tr>' +
-    s.items.map(function(it){
-      var p = it[1], others = p.slice(1).filter(function(v){ return v != null; });
-      var sv = Math.round((1 - p[0] / mean(others)) * 100);
-      return '<tr><th scope="row">' + esc(it[0]) + '</th><td class="pc-save">' + sv + '%</td>' +
-        p.slice(1).map(function(v){ return v == null ? '<td class="na">–</td>' : '<td' + tint(v / p[0]) + '>' + times(v / p[0]) + '</td>'; }).join('') + '</tr>';
-    }).join('');
-}).join(''));
 })();
