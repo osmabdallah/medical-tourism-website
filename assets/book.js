@@ -10,6 +10,54 @@ var $ = function(id){ return document.getElementById(id); };
 var tried = false; // true once someone pressed the button on the open step with something missing
 var LAST = 3, step = 1;
 
+// Movement. Everything glides at the same pace, and nothing moves for people who ask their device for less motion.
+var EASE = 'cubic-bezier(.32,.72,.24,1)', PACE = 520;
+var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate;
+// Make a change inside a box and let the box grow or shrink to its new height instead of snapping
+function grow(el, change){
+  var from = el.offsetHeight;
+  change();
+  var to = el.offsetHeight;
+  if (calm || from === to) return;
+  el.style.overflow = 'hidden';
+  var a = el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: PACE * .7, easing: EASE });
+  a.onfinish = a.oncancel = function(){ el.style.overflow = ''; };
+}
+// Glide the page to a position. A scroll or touch by the visitor takes over at once.
+var scrollRun = 0;
+function glideTo(y){
+  var id = ++scrollRun, from = window.scrollY, start = null;
+  if (calm) { window.scrollTo(0, y); return; }
+  requestAnimationFrame(function tick(now){
+    if (id !== scrollRun) return;
+    if (start === null) start = now;
+    var t = Math.min(1, (now - start) / PACE), k = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    window.scrollTo(0, from + (y - from) * k);
+    if (t < 1) requestAnimationFrame(tick);
+  });
+}
+['wheel', 'touchstart', 'keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ scrollRun++; }, { passive: true }); });
+// Swap two steps: the old one drifts out, the new one drifts in, and the space between them changes height smoothly
+var endSwap = null;
+function swapPanels(from, to, dir){
+  var box = $('bpanels'), h0 = box.offsetHeight;
+  to.hidden = false; from.classList.add('leaving'); from.inert = true;
+  var h1 = box.offsetHeight, opt = { duration: PACE, easing: EASE, fill: 'both' };
+  box.classList.add('moving');
+  var run = [
+    box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], opt),
+    from.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, offset: .55 }, { opacity: 0, transform: 'translateX(' + (-60 * dir) + 'px)' }], opt),
+    to.animate([{ opacity: 0, transform: 'translateX(' + (60 * dir) + 'px)' }, { opacity: 0, offset: .15 }, { opacity: 1, transform: 'none' }], opt)
+  ];
+  endSwap = function(){
+    endSwap = null;
+    from.hidden = true; from.classList.remove('leaving'); from.inert = false; box.classList.remove('moving');
+    run.forEach(function(a){ a.onfinish = null; a.cancel(); });
+  };
+  run[0].onfinish = endSwap;
+}
+
+
 // Customize: a tick in step 1 that opens the list of things we arrange. Everything starts ticked.
 var custom = $('b-customize');
 custom.checked = q.get('customize') === '1';
@@ -17,7 +65,7 @@ function updateCustomize(){
   $('b-type').value = custom.checked ? 'Customize your experience' : 'Book full package';
   show('sect-parts', custom.checked);
 }
-custom.addEventListener('change', updateCustomize);
+custom.addEventListener('change', function(){ grow($('sect-pkg'), updateCustomize); });
 updateCustomize();
 if (q.get('other') === '1') $('b-other').checked = true;
 if (q.get('call') === '1') $('b-call').checked = true;
@@ -37,7 +85,7 @@ var openSeg = (function(){
   var first = form.querySelector('.seg-panel input[name=service]:checked');
   return first ? first.closest('.seg-panel').dataset.seg : 'dental';
 })();
-segTabs.addEventListener('click', function(e){ var b = e.target.closest('.seg'); if (b){ openSeg = b.dataset.seg; paintSegs(openSeg); } });
+segTabs.addEventListener('click', function(e){ var b = e.target.closest('.seg'); if (b && b.dataset.seg !== openSeg){ openSeg = b.dataset.seg; grow($('seg-panels'), function(){ paintSegs(openSeg); }); } });
 form.querySelectorAll('.seg-panel').forEach(function(p){ p.addEventListener('change', function(){ paintSegs(openSeg); }); });
 paintSegs(openSeg);
 var pkg = (q.get('package') || '').toLowerCase();
@@ -90,7 +138,7 @@ if (window.CA && CA.login) CA.ready.then(function(db){
         if (!$('b-name').value && me.full_name) $('b-name').value = me.full_name;
         if (!$('b-phone').value && me.phone) $('b-phone').value = me.phone;
         if (!$('b-country').value && me.country && [].some.call($('b-country').options, function(o){ return o.value === me.country; })) {
-          $('b-country').value = me.country; updateAirport();
+          $('b-country').value = me.country; updateAirport(); paintRange();
           if (me.airport) {
             var list = $('b-airport-list');
             if (!$('f-airport-list').hidden) {
@@ -187,14 +235,65 @@ function payload(){
   };
 }
 
+// Price range in step 3: add everything up, then show the total minus and plus the spread. Amounts are in assets/prices.js.
+function estimate(){
+  var P = window.CAREABROAD_PRICES, picked = form.querySelector('input[name=package]:checked');
+  var country = $('b-country').value, stay = $('b-length').value, people = Number($('b-people').value);
+  var patients = people > 1 ? Number($('b-patients').value) : 1, missing = [];
+  if (!country) missing.push('the country you live in');
+  if (!stay) missing.push('how long you are staying');
+  if (!patients) missing.push('how many will be having treatment');
+  if (!P || !picked || missing.length) return { missing: missing };
+  var tier = picked.value, nights = P.nights[stay], sum = 0, parts = [], notes = [];
+  var wants = function(v){ return !custom.checked || !!form.querySelector('input[name=arrange][value="' + v + '"]:checked'); };
+  if (wants('Flights') && country !== 'Egypt') {
+    sum += people * P.flights[P.near.indexOf(country) >= 0 ? 'near' : 'far'][tier]; parts.push('return flights');
+  }
+  if (wants('Hotel')) { sum += Math.ceil(people / 2) * nights * P.hotel[tier]; parts.push(nights + (nights === 1 ? ' hotel night' : ' hotel nights')); }
+  if (wants('Airport pickup and drop-off')) { sum += 2 * Math.ceil(people / 3) * P.ride[tier]; parts.push('airport pickup and drop-off'); }
+  if (wants('Tours and activities')) { sum += people * P.tours[tier] * (nights > 3 ? 2 : 1); parts.push('tours and activities'); }
+  if (wants('Treatment')) {
+    var priced = 0, open = [];
+    form.querySelectorAll('input[name=service]:checked').forEach(function(i){
+      var cost = P.treatments[i.value];
+      if (cost === undefined) { open.push(i.id === 'b-other' ? ($('b-other-text').value.trim() || 'your other treatment') : i.value); return; }
+      sum += patients * cost; priced++;
+    });
+    if (priced) { parts.push(priced === 1 ? 'your treatment' : 'your treatments'); notes.push('Each treatment is counted once per person, such as one tooth or one session.'); }
+    if (open.length) notes.push('Not in this range yet: ' + open.join(', ') + '. We price ' + (open.length === 1 ? 'it' : 'them') + ' in your quote.');
+  }
+  if (stay === 'Not sure yet' && wants('Hotel')) notes.push('We assumed a stay of one week.');
+  if (stay === 'More than a month' && wants('Hotel')) notes.push('We counted the first 30 nights.');
+  if (people === 5) notes.push('We counted 5 travellers.');
+  notes.push('This is an estimate. Your quote has the exact price.');
+  return { missing: [], low: sum * (1 - P.spread), high: sum * (1 + P.spread), people: people, parts: parts, notes: notes };
+}
+function paintRange(){
+  var e = estimate(), usd = function(v){ return '$' + (Math.round(v / 10) * 10).toLocaleString('en-US'); };
+  var list = function(a){ return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0]; };
+  var put = function(id, t){ if ($(id).textContent !== t) $(id).textContent = t; $(id).hidden = !t; };
+  if (e.missing.length || !e.high) {
+    put('range-sum', ''); put('range-note', '');
+    put('range-text', e.missing.length ? 'Tell us ' + list(e.missing) + ' to see it.' : 'We price this in your quote.');
+    return;
+  }
+  put('range-sum', usd(e.low) + ' to ' + usd(e.high));
+  put('range-text', 'In US dollars, for ' + (e.people === 1 ? '1 traveller' : e.people + ' travellers') + ': ' + list(e.parts) + '.');
+  put('range-note', e.notes.join(' '));
+}
+form.addEventListener('change', function(){ if (step === LAST) paintRange(); });
+
 // The three steps: package, treatment, your details. Only the open one shows, and the circles
 // at the top lead back to finished steps. Each step is in the browser history, so the phone's
 // back button goes to the previous step instead of leaving the form.
 function stepDone(n){ return checks().every(function(r){ return r[3] !== n || r[2]; }); }
 function reachable(n){ for (var i = 1; i < n; i++) if (!stepDone(i)) return i; return n; }
 function openStep(n, move){
-  step = n; tried = false; paint();
-  form.querySelectorAll('.bpanel').forEach(function(p){ p.hidden = Number(p.dataset.step) !== n; });
+  if (endSwap) endSwap();
+  var before = step, panel = function(i){ return form.querySelector('.bpanel[data-step="' + i + '"]'); };
+  step = n; tried = false; paint(); paintRange();
+  if (move && !calm && before !== n) swapPanels(panel(before), panel(n), n > before ? 1 : -1);
+  else form.querySelectorAll('.bpanel').forEach(function(p){ p.hidden = Number(p.dataset.step) !== n; });
   $('bsteps').querySelectorAll('.bstep').forEach(function(li){
     var i = Number(li.dataset.step), b = li.querySelector('.bstep-btn');
     li.classList.toggle('done', i < n); li.classList.toggle('now', i === n);
@@ -202,12 +301,14 @@ function openStep(n, move){
     if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     b.setAttribute('aria-label', 'Step ' + i + ' of ' + LAST + ': ' + li.querySelector('.bstep-name').textContent + (i < n ? ', done' : ''));
   });
-  $('back-btn').hidden = n === 1;
+  $('back-btn').disabled = n === 1; $('back-btn').classList.toggle('off', n === 1);
   $('submit-btn').textContent = n === LAST ? 'Book now' : 'Continue';
   $('b-foot').hidden = n !== LAST;
   if (move) {
-    window.scrollTo(0, 0);
-    form.querySelector('.bpanel[data-step="' + n + '"] h2').focus({ preventScroll: true });
+    // Stay where we are, unless the top of the new step is out of sight
+    var top = $('bsteps').getBoundingClientRect().top;
+    if (top < 0) glideTo(window.scrollY + top - 20);
+    panel(n).querySelector('h2').focus({ preventScroll: true });
   }
 }
 function goStep(n){ if (n === step) return; history.pushState({ step: n }, ''); openStep(n, true); }
@@ -217,6 +318,7 @@ window.addEventListener('popstate', function(e){ if (!form.hidden && e.state && 
 // A package picked on another page is already step 1 done, unless they came to customize it.
 openStep(!custom.checked && stepDone(1) && pkg ? 2 : 1);
 history.replaceState({ step: step }, '');
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 form.addEventListener('submit', function(e){
   e.preventDefault();
@@ -233,7 +335,8 @@ form.addEventListener('submit', function(e){
       $('done-call-text').textContent = 'Pick a time that suits you below.';
       $('done-call-btn').href = callUrl; $('done-call-btn').hidden = false;
     }
-    form.hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
+    form.hidden = true; $('done').hidden = false; glideTo(0);
+    if (!calm) $('done').animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: PACE, easing: EASE });
     if (window.caTrack) window.caTrack('Booking request sent', { package: picked ? picked.value : 'none', customized: custom.checked ? 'yes' : 'no', call: $('b-call').checked ? 'yes' : 'no' });
   };
   var CA = window.CA || {};
