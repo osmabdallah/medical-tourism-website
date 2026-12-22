@@ -83,6 +83,12 @@ function updatePatients(){
   show('f-patients', n > 1);
 }
 var today = new Date(); $('b-date').min = today.toISOString().slice(0,10);
+// Travel months: always the next 6 months, starting with the month after today's.
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+for (var m = 1; m <= 6; m++) {
+  var month = new Date(today.getFullYear(), today.getMonth() + m, 1);
+  $('b-when').insertBefore(new Option(MONTHS[month.getMonth()] + ' ' + month.getFullYear()), $('b-when-flexible'));
+}
 
 // Logged in: say the request is saved to the account and fill in name/email. Guest: offer to log in.
 if (window.CA && CA.login) CA.ready.then(function(db){
