@@ -42,34 +42,19 @@ CA.session = function(){
   }));
 };
 // Log out on this device, even when the server can't be reached
+CA.logout = function(){ return CA.ready.then(forget); };
 function forget(db){
   return db.auth.signOut({ scope: 'local' }).catch(function(e){ return { error: e }; }).then(function(r){
     if (r.error) try { localStorage.removeItem('sb-' + new URL(cfg.supabaseUrl).hostname.split('.')[0] + '-auth-token'); } catch (e) {}
   });
 }
 
-// Header: show "Log in" for visitors, "My trips" and "Log out" when signed in
+// Header: show "Log in" for visitors, "My trips" when signed in
 function paintHeader(session){
   document.querySelectorAll('[data-account-link]').forEach(function(a){
     a.hidden = !CA.login;
     a.textContent = session ? 'My trips' : 'Log in';
     a.href = session ? 'account.html' : 'login.html';
-    var out = a.parentNode.querySelector('.navout');
-    if (!out) {
-      out = document.createElement('button');
-      out.type = 'button'; out.className = 'navlink navout'; out.textContent = 'Log out';
-      out.addEventListener('click', logout);
-      a.after(out);
-    }
-    out.hidden = !CA.login || !session;
-    out.title = session ? 'Logged in as ' + session.user.email : '';
-  });
-}
-function logout(){
-  this.disabled = true;
-  CA.ready.then(forget).then(function(){
-    if (page === 'account.html') location.replace('./');
-    else location.reload();   // also clears the account's details from the booking form
   });
 }
 // Someone who started booking, then logged in or created an account, goes back to the booking form

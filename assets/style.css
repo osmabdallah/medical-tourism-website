@@ -11,7 +11,6 @@ p{margin:0}
 .pill{font:600 15px/1 'Figtree','Figtree Fallback',system-ui,sans-serif;padding:12px 18px;border-radius:999px;border:1.5px solid #EAD3BC;background:#FFFFFF;color:#4A3029;cursor:pointer;min-height:44px}
 .pill.on{background:#2A1A14;border-color:#2A1A14;color:#FFFFFF}
 .navlink{color:#4A3029;text-decoration:none;font-weight:500}
-.navout{background:none;border:0;padding:0;font:inherit;font-weight:500;cursor:pointer}
 .navlink:hover{color:#B43A1B}
 .navlink.cur{color:#B43A1B;font-weight:700}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;background:#C63F1E;color:#FFFFFF;font:600 16px/1 'Figtree','Figtree Fallback',system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}
