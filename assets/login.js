@@ -1,4 +1,6 @@
 (function(){
+// Opened from a "Forgot your password?" email. Read now: the database library clears this part of the address when it loads.
+var recovery = /type=recovery/.test(location.hash);
 var $ = function(id){ return document.getElementById(id); };
 var q = new URLSearchParams(location.search);
 var from = q.get('from') || '';
@@ -31,6 +33,7 @@ function friendly(m){
   if (/error sending/i.test(m)) return 'We couldn’t send the email just now. Please try again later, or send us your request as a guest.';
   return m;
 }
+function newPassword(){ recovery = true; document.querySelector('.acct-tabs').hidden = true; show('f-newpw'); }
 function busy(btn, on, label){ btn.disabled = on; if (label) btn.textContent = label; }
 function sent(text){ $('sent-text').textContent = text; show('sent'); }
 $('sent-back').addEventListener('click', function(){ tab('login'); });
@@ -44,10 +47,14 @@ $('l-magic').addEventListener('click', function(){
 
 CA.ready.then(function(db){
   // Already signed in?
-  CA.session().then(function(s){ if (s && !location.hash.match(/type=recovery/)) go(next); });
+  CA.session().then(function(s){
+    if (s && recovery) newPassword();
+    else if (s) go(next);
+    else recovery = false;
+  });
   db.auth.onAuthStateChange(function(event){
-    if (event === 'PASSWORD_RECOVERY') { document.querySelector('.acct-tabs').hidden = true; show('f-newpw'); }
-    else if (event === 'SIGNED_IN' && $('f-newpw').hidden) go(next);
+    if (event === 'PASSWORD_RECOVERY') newPassword();
+    else if (event === 'SIGNED_IN' && !recovery) go(next);
   });
 
   $('f-login').addEventListener('submit', function(e){
