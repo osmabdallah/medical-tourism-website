@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Figtree:wght@400;500;600&display=swap">
 <link rel="icon" href="assets/icon-v5.svg" type="image/svg+xml"><link rel="icon" href="assets/icon-v5-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="assets/apple-touch-icon-v3.png">
-<link rel="stylesheet" href="assets/style.css?v=20261222b">
+<link rel="stylesheet" href="assets/style.css?v=20261222c">
 </head>
 <body>
 <div style="font-family: 'Figtree', 'Figtree Fallback', system-ui, sans-serif; color: #2A1A14; background: #FFFBF6; font-size: 16px; line-height: 1.55; min-width: 0">
@@ -51,6 +51,7 @@
 <li class="bstep" data-step="3"><button type="button" class="bstep-btn"><span class="bstep-dot"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="bstep-tick" aria-hidden="true">✓</span></span><span class="bstep-name">Your details</span></button></li>
 </ol>
 
+<div class="bpanels" id="bpanels">
 <div class="bpanel" data-step="1">
 <section class="sect" id="sect-pkg" style="gap: 18px">
 <h2 style="font-size: 22px" id="pkg-label" tabindex="-1">Choose your package <span class="req">*</span></h2>
@@ -62,9 +63,9 @@
 <p style="font-size: 15px; color: #6B4A3E">Everything is included. Untick what you don't need.</p>
 <div role="group" aria-label="What to arrange" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px">
 <label class="svc"><input type="checkbox" name="arrange" value="Treatment" checked><span class="box" aria-hidden="true">✓</span>Treatment</label>
+<label class="svc"><input type="checkbox" name="arrange" value="Flights" checked><span class="box" aria-hidden="true">✓</span>Flights</label>
 <label class="svc"><input type="checkbox" name="arrange" value="Hotel" checked><span class="box" aria-hidden="true">✓</span>Hotel</label>
 <label class="svc"><input type="checkbox" name="arrange" value="Airport pickup and drop-off" checked><span class="box" aria-hidden="true">✓</span>Airport pickup and drop-off</label>
-<label class="svc"><input type="checkbox" name="arrange" value="Driver to appointments" checked><span class="box" aria-hidden="true">✓</span>Driver to appointments</label>
 <label class="svc"><input type="checkbox" name="arrange" value="Tours and activities" checked><span class="box" aria-hidden="true">✓</span>Tours and activities</label>
 </div>
 </div>
@@ -78,6 +79,7 @@
 <div class="seg-tabs" id="seg-tabs" role="group" aria-label="Area of treatment">
 <button type="button" class="pill seg" data-seg="dental" aria-pressed="false">Dental<span class="seg-n" hidden></span></button><button type="button" class="pill seg" data-seg="skin" aria-pressed="false">Skin<span class="seg-n" hidden></span></button><button type="button" class="pill seg" data-seg="cosmetic" aria-pressed="false">Cosmetic surgery<span class="seg-n" hidden></span></button><button type="button" class="pill seg" data-seg="weight" aria-pressed="false">Weight loss<span class="seg-n" hidden></span></button><button type="button" class="pill seg" data-seg="eyes" aria-pressed="false">Eye surgery<span class="seg-n" hidden></span></button><button type="button" class="pill seg" data-seg="fertility" aria-pressed="false">Fertility<span class="seg-n" hidden></span></button><button type="button" class="pill seg" data-seg="other" aria-pressed="false">Something else<span class="seg-n" hidden></span></button>
 </div>
+<div id="seg-panels">
 <div class="seg-panel" data-seg="dental" role="group" aria-label="Dental" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px" hidden>
 <label class="svc"><input type="checkbox" name="service" value="Root canal"><span class="box" aria-hidden="true">✓</span>Root canal</label>
 <label class="svc"><input type="checkbox" name="service" value="Wisdom tooth removal"><span class="box" aria-hidden="true">✓</span>Wisdom tooth removal</label>
@@ -142,6 +144,7 @@
 <div class="seg-panel" data-seg="other" role="group" aria-label="Something else" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px" hidden>
 <div class="svc svc-other"><label style="display: flex; align-items: center; gap: 12px; cursor: pointer; white-space: nowrap"><input type="checkbox" name="service" value="Other specialties" id="b-other" aria-label="Another specialty"><span class="box" aria-hidden="true">✓</span></label><input class="other-text" id="b-other-text" name="other_specialty" type="text" aria-label="Which specialty?"></div>
 </div>
+</div>
 <div class="field">
 <label for="b-details">Describe the treatment you want <span class="req">*</span></label>
 <textarea id="b-details" name="details"></textarea>
@@ -173,14 +176,23 @@
 </section>
 
 
+<section class="range" id="range" aria-live="polite">
+<h2 style="font-size: 18px">Your estimated price range</h2>
+<p class="range-sum" id="range-sum" hidden></p>
+<p id="range-text"></p>
+<p class="range-note" id="range-note" hidden></p>
+</section>
+
 <div class="bextras">
 <div class="field"><label for="b-more">Share more about your travel goals or what you expect from your itinerary <span style="font-weight: 500; color: #6B4A3E">(optional)</span></label><textarea id="b-more" name="more_details"></textarea></div>
 <label class="svc call-tick" id="f-call"><input type="checkbox" name="call" id="b-call" value="Free 15-minute call"><span class="box" aria-hidden="true">✓</span><span><b>Book a free 15-minute call with a consultant</b> <span style="font-weight: 500; color: #6B4A3E">(optional)</span><br><span style="font-weight: 500; font-size: 15px; color: #4A3029">Talk through your treatment and travel goals before you decide.</span></span></label>
 </div>
 </div>
 
+</div>
+
 <p class="errbox" id="errbox" role="alert" hidden></p>
-<div class="bnav"><button class="btn light" type="button" id="back-btn" hidden>Back</button><button class="btn wide" type="submit" id="submit-btn">Continue</button></div>
+<div class="bnav"><button class="btn light" type="button" id="back-btn">Back</button><button class="btn wide" type="submit" id="submit-btn">Continue</button></div>
 <p id="b-foot" hidden style="font-size: 13px; color: #6B4A3E; text-align: center">Free and no obligation. We reply with a quote within 24 hours.</p>
 </form>
 
@@ -201,9 +213,10 @@
 </div>
 </footer>
 </div>
-<script src="assets/config.js?v=20261222b"></script>
-<script src="assets/ca.js?v=20261222b"></script>
-<script src="assets/analytics.js?v=20261222b"></script>
-<script src="assets/book.js?v=20261222b"></script>
+<script src="assets/config.js?v=20261222c"></script>
+<script src="assets/ca.js?v=20261222c"></script>
+<script src="assets/analytics.js?v=20261222c"></script>
+<script src="assets/prices.js?v=20261222c"></script>
+<script src="assets/book.js?v=20261222c"></script>
 </body>
 </html>
