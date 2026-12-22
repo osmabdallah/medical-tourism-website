@@ -30,6 +30,8 @@ CA.ready.then(function(db){
 function start(db, session){
   var call = function(fn, args){ return db.rpc(fn, args || {}).then(function(r){ if (r.error) throw r.error; return r.data; }); };
   $('p-who').textContent = 'Logged in as ' + session.user.email;
+  $('p-logout').hidden = false;
+  $('p-logout').addEventListener('click', function(){ this.disabled = true; CA.logout().then(function(){ location.replace('./'); }); });
 
   function load(){
     return Promise.all([call('portal_me'), call('portal_requests'), call('portal_trips'), call('portal_messages')]).then(function(res){
