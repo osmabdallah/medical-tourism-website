@@ -6,6 +6,7 @@ var FORM_ENDPOINT = '';
 var AIRPORTS = {"Saudi Arabia": ["Riyadh (RUH)", "Jeddah (JED)", "Dammam (DMM)", "Medina (MED)", "Abha (AHB)", "Tabuk (TUU)"], "United Arab Emirates": ["Dubai (DXB)", "Abu Dhabi (AUH)", "Sharjah (SHJ)", "Dubai World Central (DWC)", "Ras Al Khaimah (RKT)"], "Kuwait": ["Kuwait City (KWI)"], "Qatar": ["Doha (DOH)"], "Bahrain": ["Bahrain (BAH)"], "Oman": ["Muscat (MCT)", "Salalah (SLL)"], "Jordan": ["Amman (AMM)", "Aqaba (AQJ)"], "Lebanon": ["Beirut (BEY)"], "Iraq": ["Baghdad (BGW)", "Erbil (EBL)", "Basra (BSR)"], "Libya": ["Tripoli Mitiga (MJI)", "Benghazi (BEN)"], "Sudan": ["Port Sudan (PZU)"], "Germany": ["Frankfurt (FRA)", "Munich (MUC)", "Berlin (BER)", "D\u00fcsseldorf (DUS)", "Hamburg (HAM)", "Cologne/Bonn (CGN)", "Stuttgart (STR)"], "United Kingdom": ["London Heathrow (LHR)", "London Gatwick (LGW)", "Manchester (MAN)", "Birmingham (BHX)", "Edinburgh (EDI)", "Glasgow (GLA)"], "Netherlands": ["Amsterdam (AMS)", "Eindhoven (EIN)", "Rotterdam (RTM)"], "Belgium": ["Brussels (BRU)", "Charleroi (CRL)"], "France": ["Paris CDG (CDG)", "Paris Orly (ORY)", "Lyon (LYS)", "Marseille (MRS)", "Nice (NCE)"], "Italy": ["Rome (FCO)", "Milan Malpensa (MXP)", "Venice (VCE)", "Naples (NAP)"], "Spain": ["Madrid (MAD)", "Barcelona (BCN)", "M\u00e1laga (AGP)"], "Austria": ["Vienna (VIE)"], "Switzerland": ["Zurich (ZRH)", "Geneva (GVA)", "Basel (BSL)"], "Sweden": ["Stockholm (ARN)", "Gothenburg (GOT)"], "Denmark": ["Copenhagen (CPH)"], "Norway": ["Oslo (OSL)"], "Ireland": ["Dublin (DUB)"], "Poland": ["Warsaw (WAW)", "Krak\u00f3w (KRK)"], "United States": ["New York JFK (JFK)", "Newark (EWR)", "Washington Dulles (IAD)", "Chicago (ORD)", "Los Angeles (LAX)", "Houston (IAH)", "Detroit (DTW)"], "Canada": ["Toronto (YYZ)", "Montr\u00e9al (YUL)", "Vancouver (YVR)"], "Russia": ["Moscow Sheremetyevo (SVO)", "Moscow Domodedovo (DME)", "St Petersburg (LED)"], "Kazakhstan": ["Almaty (ALA)", "Astana (NQZ)"], "Turkey": ["Istanbul (IST)", "Istanbul Sabiha G\u00f6k\u00e7en (SAW)", "Ankara (ESB)"], "Egypt": ["Cairo (CAI)", "Sphinx (SPX)", "Hurghada (HRG)", "Sharm el-Sheikh (SSH)", "Alexandria (HBE)"]};
 var form = document.getElementById('book-form');
 var q = new URLSearchParams(location.search);
+if (q.get('call') === '1') { location.replace('call.html'); return; } // old links to the free call
 var $ = function(id){ return document.getElementById(id); };
 var tried = false; // true once someone pressed the button on the open step with something missing
 var LAST = 3, step = 1;
@@ -68,7 +69,6 @@ function updateCustomize(){
 custom.addEventListener('change', function(){ grow($('sect-pkg'), updateCustomize); });
 updateCustomize();
 if (q.get('other') === '1') $('b-other').checked = true;
-if (q.get('call') === '1') $('b-call').checked = true;
 
 // Services: choose an area first (Dental, Skin, ...), then tick treatments. Ticks are kept when switching area.
 var segTabs = $('seg-tabs');
@@ -235,7 +235,7 @@ function payload(){
   var picked = form.querySelector('input[name=package]:checked');
   var heard = val('b-source') === 'Other' ? 'Other: ' + val('b-source-other') : val('b-source');
   return {
-    request_type: $('b-type').value, arrange: all('arrange').concat($('b-call').checked ? ['Free 15-minute call'] : []), services: all('service'),
+    request_type: $('b-type').value, arrange: all('arrange'), services: all('service'),
     other_specialty: $('b-other').checked ? val('b-other-text') : '', details: val('b-details') + (toothTicked().length ? '\n\nHow many per person: ' + toothTicked().map(function(v){ return v + ' ' + toothCount(v) + (full[v] ? ' (full mouth)' : ''); }).join(', ') : ''),
     package: picked ? picked.value : '', more_details: val('b-more'),
     name: val('b-first') + ' ' + val('b-last'), first_name: val('b-first'), last_name: val('b-last'),
@@ -354,16 +354,9 @@ form.addEventListener('submit', function(e){
   var picked = form.querySelector('input[name=package]:checked');
   var done = function(){
     $('done-pkg').textContent = picked ? picked.value + ' package' : 'trip';
-    // Free call: link to the calendar booking page once one is set in assets/config.js (callBookingUrl)
-    var callUrl = (window.CAREABROAD_CONFIG || {}).callBookingUrl || '';
-    $('done-call').hidden = !$('b-call').checked;
-    if ($('b-call').checked && /^https:\/\//.test(callUrl)) {
-      $('done-call-text').textContent = 'Pick a time that suits you below.';
-      $('done-call-btn').href = callUrl; $('done-call-btn').hidden = false;
-    }
     form.hidden = true; $('done').hidden = false; glideTo(0);
     if (!calm) $('done').animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: PACE, easing: EASE });
-    if (window.caTrack) window.caTrack('Booking request sent', { package: picked ? picked.value : 'none', customized: custom.checked ? 'yes' : 'no', call: $('b-call').checked ? 'yes' : 'no' });
+    if (window.caTrack) window.caTrack('Booking request sent', { package: picked ? picked.value : 'none', customized: custom.checked ? 'yes' : 'no' });
   };
   var CA = window.CA || {};
   if (!FORM_ENDPOINT && !CA.configured) { done(); return; }
