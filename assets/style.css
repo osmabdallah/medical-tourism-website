@@ -145,7 +145,6 @@ input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}
 #book-form{overflow-anchor:none}
 .range{background:#FFEBD6;border-radius:24px;padding:24px 28px;display:flex;flex-direction:column;gap:8px;color:#4A3029;font-size:15px}
 .range-sum{font:800 clamp(28px,4vw,38px)/1.15 'Plus Jakarta Sans','Jakarta Fallback',system-ui,sans-serif;letter-spacing:-.02em;color:#2A1A14}
-.range-note{font-size:14px;color:#6B4A3E}
 @media (prefers-reduced-motion:reduce){.bstep::after,.bstep-dot,.bstep-name,.bstep-tick,.bnav .btn.light{transition:none!important}}
 .qty{display:flex;flex-direction:column;gap:10px}
 .qty:empty{display:none}
@@ -157,3 +156,4 @@ input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}
 .qty-row{flex-wrap:wrap}
 .qty-set{margin-left:auto}
 .qty-full{margin-right:6px}
+#range-slot:not(:has(.range:not([hidden]))){margin-top:-24px}
