@@ -26,6 +26,9 @@ window.CAREABROAD_PRICES = {
   },
   // Treatments priced per tooth: the form asks how many
   perTooth: ['Root canal', 'Wisdom tooth removal', 'Veneers', 'Crowns and bridges', 'Dental fillings', 'Dental implants'],
+  // "Full mouth" button: how many the price range counts. Only treatments listed here get the button.
+  // Veneers: 10 upper and 10 lower. Crowns: every tooth except wisdom teeth. Implants: 6 per jaw, which carry a full set.
+  fullMouth: { 'Veneers': 20, 'Crowns and bridges': 28, 'Dental implants': 12 },
   // Nights for each answer to "How long are you staying?"
   nights: { '1 day': 1, '2 days': 2, '3 days': 3, '4 days': 4, '5 days': 5, '6 days': 6, '1 week': 7, '10 days': 10,
     '2 weeks': 14, '3 weeks': 21, '1 month': 30, 'More than a month': 30, 'Not sure yet': 7 },

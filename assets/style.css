@@ -154,3 +154,6 @@ input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}
 .qty-set b{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
 .qty-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid #EAD3BC;background:#FFFFFF;color:#C63F1E;font:700 20px/1 'Figtree','Figtree Fallback',system-ui,sans-serif;cursor:pointer}
 .qty-btn:disabled{opacity:.4;cursor:default}
+.qty-row{flex-wrap:wrap}
+.qty-set{margin-left:auto}
+.qty-full{margin-right:6px}
