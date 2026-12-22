@@ -6,35 +6,19 @@ var FORM_ENDPOINT = '';
 var AIRPORTS = {"Saudi Arabia": ["Riyadh (RUH)", "Jeddah (JED)", "Dammam (DMM)", "Medina (MED)", "Abha (AHB)", "Tabuk (TUU)"], "United Arab Emirates": ["Dubai (DXB)", "Abu Dhabi (AUH)", "Sharjah (SHJ)", "Dubai World Central (DWC)", "Ras Al Khaimah (RKT)"], "Kuwait": ["Kuwait City (KWI)"], "Qatar": ["Doha (DOH)"], "Bahrain": ["Bahrain (BAH)"], "Oman": ["Muscat (MCT)", "Salalah (SLL)"], "Jordan": ["Amman (AMM)", "Aqaba (AQJ)"], "Lebanon": ["Beirut (BEY)"], "Iraq": ["Baghdad (BGW)", "Erbil (EBL)", "Basra (BSR)"], "Libya": ["Tripoli Mitiga (MJI)", "Benghazi (BEN)"], "Sudan": ["Port Sudan (PZU)"], "Germany": ["Frankfurt (FRA)", "Munich (MUC)", "Berlin (BER)", "D\u00fcsseldorf (DUS)", "Hamburg (HAM)", "Cologne/Bonn (CGN)", "Stuttgart (STR)"], "United Kingdom": ["London Heathrow (LHR)", "London Gatwick (LGW)", "Manchester (MAN)", "Birmingham (BHX)", "Edinburgh (EDI)", "Glasgow (GLA)"], "Netherlands": ["Amsterdam (AMS)", "Eindhoven (EIN)", "Rotterdam (RTM)"], "Belgium": ["Brussels (BRU)", "Charleroi (CRL)"], "France": ["Paris CDG (CDG)", "Paris Orly (ORY)", "Lyon (LYS)", "Marseille (MRS)", "Nice (NCE)"], "Italy": ["Rome (FCO)", "Milan Malpensa (MXP)", "Venice (VCE)", "Naples (NAP)"], "Spain": ["Madrid (MAD)", "Barcelona (BCN)", "M\u00e1laga (AGP)"], "Austria": ["Vienna (VIE)"], "Switzerland": ["Zurich (ZRH)", "Geneva (GVA)", "Basel (BSL)"], "Sweden": ["Stockholm (ARN)", "Gothenburg (GOT)"], "Denmark": ["Copenhagen (CPH)"], "Norway": ["Oslo (OSL)"], "Ireland": ["Dublin (DUB)"], "Poland": ["Warsaw (WAW)", "Krak\u00f3w (KRK)"], "United States": ["New York JFK (JFK)", "Newark (EWR)", "Washington Dulles (IAD)", "Chicago (ORD)", "Los Angeles (LAX)", "Houston (IAH)", "Detroit (DTW)"], "Canada": ["Toronto (YYZ)", "Montr\u00e9al (YUL)", "Vancouver (YVR)"], "Russia": ["Moscow Sheremetyevo (SVO)", "Moscow Domodedovo (DME)", "St Petersburg (LED)"], "Kazakhstan": ["Almaty (ALA)", "Astana (NQZ)"], "Turkey": ["Istanbul (IST)", "Istanbul Sabiha G\u00f6k\u00e7en (SAW)", "Ankara (ESB)"], "Egypt": ["Cairo (CAI)", "Sphinx (SPX)", "Hurghada (HRG)", "Sharm el-Sheikh (SSH)", "Alexandria (HBE)"]};
 var form = document.getElementById('book-form');
 var q = new URLSearchParams(location.search);
-var customize = q.get('customize') === '1';
 var $ = function(id){ return document.getElementById(id); };
-var tried = false;
+var tried = false; // true once someone pressed the button on the open step with something missing
+var LAST = 3, step = 1;
 
-if (customize) {
-  $('form-title').textContent = 'Customize your experience';
-  $('form-intro').hidden = true;
-  $('b-type').value = 'Customize your experience';
-  document.title = 'CareAbroad | Better care. Lower price. A holiday on top.';
-  $('pkg-label').innerHTML = 'Choose your package <span class="req">*</span>';
-  $('step2').insertBefore($('sect-pkg'), $('sect-service'));
-  $('step1').hidden = false; $('step2').hidden = true;
-  var goStep = function(n){
-    $('step1').hidden = n !== 1; $('step2').hidden = n !== 2;
-    $('form-intro').hidden = n === 1;
-    $('form-intro').textContent = 'Choose your package and tell us about your treatment. We send you a quote within 24 hours.';
-    window.scrollTo(0, 0);
-  };
-  $('next-btn').addEventListener('click', function(){
-    var ok = !!form.querySelector('input[name=arrange]:checked');
-    $('errbox1').hidden = ok; $('sect-parts').classList.toggle('bad', !ok);
-    if (ok) goStep(2);
-  });
-  $('back-step1').hidden = false;
-  $('back-step1').addEventListener('click', function(e){ e.preventDefault(); goStep(1); });
-  $('sect-parts').addEventListener('change', function(){ if (form.querySelector('input[name=arrange]:checked')) { $('errbox1').hidden = true; $('sect-parts').classList.remove('bad'); } });
-} else {
-  $('sect-parts').querySelectorAll('input').forEach(function(i){ i.disabled = true; });
+// Customize: a tick in step 1 that opens the list of things we arrange. Everything starts ticked.
+var custom = $('b-customize');
+custom.checked = q.get('customize') === '1';
+function updateCustomize(){
+  $('b-type').value = custom.checked ? 'Customize your experience' : 'Book full package';
+  show('sect-parts', custom.checked);
 }
+custom.addEventListener('change', updateCustomize);
+updateCustomize();
 if (q.get('other') === '1') $('b-other').checked = true;
 if (q.get('call') === '1') $('b-call').checked = true;
 
@@ -150,31 +134,31 @@ updateAirport(); updateDate(); updatePatients(); updateSource();
 function checks(){
   var val = function(id){ var el = $(id); return el && !el.disabled ? el.value.trim() : null; };
   var any = function(name){ return !!form.querySelector('input[name='+name+']:checked'); };
+  // [field, name in the error message, is it fine, which step it is on]
   return [
-    ['sect-service', 'the service you need', any('service')],
-    ['b-other-text', 'the specialty you need', !$('b-other').checked || !!val('b-other-text')],
-    ['b-details', 'a description of the treatment', !!val('b-details')],
-    ['sect-parts', 'what we should arrange', !customize || any('arrange')],
-    ['pkg-missing', 'your package', any('package')],
-    ['b-name', 'full name', !!val('b-name')],
-    ['b-email', 'email', /.+@.+\..+/.test(val('b-email') || '')],
-    ['b-phone', 'WhatsApp number', (val('b-phone') || '').replace(/\D/g, '').length >= 7],
-    ['b-country', 'country', !!val('b-country')],
-    ['b-airport-list', 'airport', $('f-airport-list').hidden || !!val('b-airport-list')],
-    ['b-airport-text', 'airport', $('f-airport-text').hidden || !!val('b-airport-text')],
-    ['b-airport-other', 'airport name', $('f-airport-other').hidden || !!val('b-airport-other')],
-    ['b-when', 'travel date', !!val('b-when')],
-    ['b-date', 'arrival date', $('f-date').hidden || !!val('b-date')],
-    ['b-length', 'length of stay', !!val('b-length')],
-    ['b-patients', 'how many will have treatment', $('f-patients').hidden || !!val('b-patients')]
+    ['sect-pkg', 'your package', any('package'), 1],
+    ['sect-parts', 'what we should arrange', !custom.checked || any('arrange'), 1],
+    ['sect-service', 'the service you need', any('service'), 2],
+    ['b-other-text', 'the specialty you need', !$('b-other').checked || !!val('b-other-text'), 2],
+    ['b-details', 'a description of the treatment', !!val('b-details'), 2],
+    ['b-name', 'full name', !!val('b-name'), 3],
+    ['b-email', 'email', /.+@.+\..+/.test(val('b-email') || ''), 3],
+    ['b-phone', 'WhatsApp number', (val('b-phone') || '').replace(/\D/g, '').length >= 7, 3],
+    ['b-country', 'country', !!val('b-country'), 3],
+    ['b-airport-list', 'airport', $('f-airport-list').hidden || !!val('b-airport-list'), 3],
+    ['b-airport-text', 'airport', $('f-airport-text').hidden || !!val('b-airport-text'), 3],
+    ['b-airport-other', 'airport name', $('f-airport-other').hidden || !!val('b-airport-other'), 3],
+    ['b-when', 'travel date', !!val('b-when'), 3],
+    ['b-date', 'arrival date', $('f-date').hidden || !!val('b-date'), 3],
+    ['b-length', 'length of stay', !!val('b-length'), 3],
+    ['b-patients', 'how many will have treatment', $('f-patients').hidden || !!val('b-patients'), 3]
   ];
 }
 function paint(){
-  var c = checks(), missing = c.filter(function(r){ return !r[2]; });
+  var c = checks().filter(function(r){ return r[3] === step; }), missing = c.filter(function(r){ return !r[2]; });
   c.forEach(function(r){
     var el = $(r[0]), bad = tried && !r[2];
-    if (r[0] === 'pkg-missing') el.hidden = !bad;
-    else if (r[0].indexOf('sect-') === 0) el.classList.toggle('bad', bad);
+    if (r[0].indexOf('sect-') === 0) el.classList.toggle('bad', bad);
     else el.classList.toggle('err', bad);
   });
   var names = missing.map(function(r){ return r[1]; }).filter(function(v, i, a){ return a.indexOf(v) === i; });
@@ -203,10 +187,42 @@ function payload(){
   };
 }
 
+// The three steps: package, treatment, your details. Only the open one shows, and the circles
+// at the top lead back to finished steps. Each step is in the browser history, so the phone's
+// back button goes to the previous step instead of leaving the form.
+function stepDone(n){ return checks().every(function(r){ return r[3] !== n || r[2]; }); }
+function reachable(n){ for (var i = 1; i < n; i++) if (!stepDone(i)) return i; return n; }
+function openStep(n, move){
+  step = n; tried = false; paint();
+  form.querySelectorAll('.bpanel').forEach(function(p){ p.hidden = Number(p.dataset.step) !== n; });
+  $('bsteps').querySelectorAll('.bstep').forEach(function(li){
+    var i = Number(li.dataset.step), b = li.querySelector('.bstep-btn');
+    li.classList.toggle('done', i < n); li.classList.toggle('now', i === n);
+    b.disabled = i > n;
+    if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    b.setAttribute('aria-label', 'Step ' + i + ' of ' + LAST + ': ' + li.querySelector('.bstep-name').textContent + (i < n ? ', done' : ''));
+  });
+  $('back-btn').hidden = n === 1;
+  $('submit-btn').textContent = n === LAST ? 'Book now' : 'Continue';
+  $('b-foot').hidden = n !== LAST;
+  if (move) {
+    window.scrollTo(0, 0);
+    form.querySelector('.bpanel[data-step="' + n + '"] h2').focus({ preventScroll: true });
+  }
+}
+function goStep(n){ if (n === step) return; history.pushState({ step: n }, ''); openStep(n, true); }
+$('bsteps').addEventListener('click', function(e){ var b = e.target.closest('.bstep-btn'); if (b) goStep(Number(b.parentNode.dataset.step)); });
+$('back-btn').addEventListener('click', function(){ goStep(step - 1); });
+window.addEventListener('popstate', function(e){ if (!form.hidden && e.state && e.state.step) openStep(reachable(e.state.step), true); });
+// A package picked on another page is already step 1 done, unless they came to customize it.
+openStep(!custom.checked && stepDone(1) && pkg ? 2 : 1);
+history.replaceState({ step: step }, '');
+
 form.addEventListener('submit', function(e){
   e.preventDefault();
   tried = true;
   if (!paint()) { $('errbox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (step < LAST) { goStep(step + 1); return; }
   var picked = form.querySelector('input[name=package]:checked');
   var done = function(){
     $('done-pkg').textContent = picked ? picked.value + ' package' : 'trip';
@@ -218,7 +234,7 @@ form.addEventListener('submit', function(e){
       $('done-call-btn').href = callUrl; $('done-call-btn').hidden = false;
     }
     form.hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
-    if (window.caTrack) window.caTrack('Booking request sent', { package: picked ? picked.value : 'none', customized: customize ? 'yes' : 'no', call: $('b-call').checked ? 'yes' : 'no' });
+    if (window.caTrack) window.caTrack('Booking request sent', { package: picked ? picked.value : 'none', customized: custom.checked ? 'yes' : 'no', call: $('b-call').checked ? 'yes' : 'no' });
   };
   var CA = window.CA || {};
   if (!FORM_ENDPOINT && !CA.configured) { done(); return; }
