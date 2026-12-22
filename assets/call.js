@@ -1,14 +1,27 @@
 // Free 15-minute call: name, email and a time. The free times come from the database (the owner sets them in the staff
 // app) and are shown in the visitor's own time zone. Booking takes the time straight away, so nobody else can.
+// The "Change or cancel" button in the confirmation email opens this page with #change=<secret>: then it shows that call,
+// and moves or cancels it. Opening the link changes nothing, because some email programs open links by themselves.
 (function(){
 var $ = function(id){ return document.getElementById(id); };
 var form = $('call-form'), CA = window.CA || {}, tried = false;
 var days = [], openDay = null, picked = null; // days: [{ key, label, times: [ISO, ...] }]
 var WHATSAPP = '<a href="https://wa.me/201002110109" target="_blank" rel="noopener">message us on WhatsApp</a> (+20 100 211 0109)';
+// Take the secret out of the address bar, so it isn't copied or counted by accident. A refresh still finds it.
+var token = (location.hash.match(/^#change=([0-9a-f-]{36})$/i) || [])[1] || '';
+try {
+  if (token) sessionStorage.setItem('ca-call', token);
+  else if (location.hash === '#change') token = sessionStorage.getItem('ca-call') || '';
+} catch (e) {}
+if (token) history.replaceState(null, '', location.pathname + '#change');
+// The link opened while this page is already open only changes the part after #, so start over
+window.addEventListener('hashchange', function(){ if (/^#change=/.test(location.hash)) location.reload(); });
+var BUTTON = token ? 'Move my call' : 'Book my free call';
 var zone = '';
 try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
 
 function fmt(iso, opt){ return new Date(iso).toLocaleString('en-GB', opt).replace(',', ''); }
+function when(iso){ return fmt(iso, { weekday: 'long', day: 'numeric', month: 'long' }) + ' at ' + clock(iso); }
 function clock(iso){ return fmt(iso, { hour: '2-digit', minute: '2-digit' }); }
 
 function pill(value, label, on, kind){
@@ -57,6 +70,7 @@ $('c-pick').addEventListener('click', function(e){
 function check(){
   var name = $('c-name').value.trim(), email = $('c-email').value.trim(), missing = [];
   var ok = { name: !!name, email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), time: !!picked };
+  if (token) ok.name = ok.email = true;
   $('c-name').classList.toggle('err', !ok.name); if (!ok.name) missing.push('your name');
   $('c-email').classList.toggle('err', !ok.email); if (!ok.email) missing.push('your email');
   $('c-times').classList.toggle('bad', !ok.time); if (!ok.time) missing.push('a time');
@@ -71,32 +85,75 @@ form.addEventListener('submit', function(e){
   tried = true;
   if (!check()) return;
   var btn = $('submit-btn'), at = picked, email = $('c-email').value.trim();
-  var fail = function(html){ btn.textContent = 'Book my free call'; $('errbox').hidden = false; $('errbox').innerHTML = html; };
-  btn.disabled = true; btn.textContent = 'Booking...';
+  var fail = function(html){ btn.textContent = BUTTON; $('errbox').hidden = false; $('errbox').innerHTML = html; };
+  btn.disabled = true; btn.textContent = token ? 'Moving...' : 'Booking...';
   CA.ready.then(function(db){
     if (!db) throw new Error('offline');
+    if (token) return db.rpc('move_my_call', { token: token, new_time: at, timezone: zone });
     return db.rpc('book_call', { p: { name: $('c-name').value.trim(), email: email, call_at: at, timezone: zone } });
   }).then(function(r){
     if (r.error) throw r.error;
-    if (!/^R-\d+$/.test(r.data)) throw new Error('not saved');
-    $('done-when').textContent = fmt(at, { weekday: 'long', day: 'numeric', month: 'long' }) + ' at ' + clock(at) + ', your local time';
+    if (token ? r.data !== 'moved' : !/^R-\d+$/.test(r.data)) throw new Error('not saved');
+    $('done-when').textContent = when(at) + ', your local time';
     $('done-email').textContent = email;
-    form.hidden = true; $('done').hidden = false; window.scrollTo(0, 0); $('done-title').focus({ preventScroll: true });
-    if (window.caTrack) window.caTrack('Free call booked');
+    if (token) { $('done-title').textContent = 'Your call has a new time'; $('done-text').textContent = 'We\'ll email you the new details. We look forward to talking to you!'; }
+    finish();
+    if (window.caTrack && !token) window.caTrack('Free call booked');
   }).catch(function(err){
     var why = String(err && err.message);
     if (/slot_taken/.test(why)) { tried = false; loadSlots().then(function(){ fail('Sorry, that time was just taken. Please choose another one.'); }); return; }
+    if (/call_closed/.test(why)) { showCall(); return; }
     btn.disabled = false;
-    if (/too_many_calls/.test(why)) fail('You already have calls booked with us. To change one, reply to your confirmation email or ' + WHATSAPP + '.');
+    if (/too_many_changes/.test(why)) fail('This call has been moved several times already. To move it again, please ' + WHATSAPP + '.');
+    else if (/too_many_calls/.test(why)) fail('You already have calls booked with us. To change one, use the button in your confirmation email or ' + WHATSAPP + '.');
     else fail('Something went wrong booking your call. Please try again, or ' + WHATSAPP + '.');
+  });
+});
+
+function finish(){ form.hidden = true; $('done').hidden = false; window.scrollTo(0, 0); $('done-title').focus({ preventScroll: true }); }
+
+// Change or cancel: look up the call behind the link
+function showCall(){
+  $('c-title').textContent = 'Change or cancel your call'; $('c-intro').textContent = 'Loading your call...';
+  $('c-name').parentNode.hidden = $('c-email').parentNode.hidden = true;
+  $('c-when').textContent = 'Pick a new time'; $('submit-btn').textContent = BUTTON;
+  $('c-box').hidden = $('submit-btn').hidden = $('c-cancel').hidden = $('errbox').hidden = true;
+  var again = ' <a href="call.html" style="font-weight: 600">Book another call</a>';
+  CA.ready.then(function(db){
+    if (!db) throw new Error('offline');
+    return db.rpc('my_call', { token: token });
+  }).then(function(r){
+    if (r.error) throw r.error;
+    var c = r.data;
+    if (!c) { $('c-intro').innerHTML = 'We couldn\'t find this call.' + again; return; }
+    if (c.state !== 'booked') { $('c-intro').innerHTML = (c.state === 'past' ? 'This call was on ' + when(c.call_at) + '.' : 'This call is already cancelled.') + again; return; }
+    $('c-intro').innerHTML = 'Your call is on <b>' + when(c.call_at) + '</b>, your local time.';
+    $('c-box').hidden = $('submit-btn').hidden = $('c-cancel').hidden = false;
+    loadSlots();
+  }).catch(function(){ $('c-intro').innerHTML = 'We couldn\'t load your call. Please try again in a moment, or ' + WHATSAPP + '.'; });
+}
+function askCancel(on){ $('cancel-ask').hidden = on; $('cancel-sure').hidden = !on; $(on ? 'cancel-no' : 'cancel-ask').focus(); }
+$('cancel-ask').addEventListener('click', function(){ askCancel(true); });
+$('cancel-no').addEventListener('click', function(){ askCancel(false); });
+$('cancel-yes').addEventListener('click', function(){
+  var btn = this; btn.disabled = true;
+  CA.ready.then(function(db){ if (!db) throw new Error('offline'); return db.rpc('cancel_my_call', { token: token }); }).then(function(r){
+    if (r.error) throw r.error;
+    $('done-title').textContent = 'Your call is cancelled'; $('done-when').hidden = true;
+    $('done-text').textContent = 'If plans change, you can book another free call any time.'; $('done-again').hidden = false;
+    finish();
+  }).catch(function(err){
+    btn.disabled = false;
+    if (/call_closed/.test(String(err && err.message))) { showCall(); return; }
+    $('errbox').hidden = false; $('errbox').innerHTML = 'Something went wrong cancelling your call. Please try again, or ' + WHATSAPP + '.';
   });
 });
 
 $('submit-btn').disabled = true;
 if (!CA.configured) CA.ready = Promise.resolve(null);
-loadSlots();
+if (token) showCall(); else loadSlots();
 // Logged in: fill in name and email
-if (CA.login) CA.session().then(function(s){
+if (CA.login && !token) CA.session().then(function(s){
   if (!s) return;
   if (!$('c-name').value) $('c-name').value = (s.user.user_metadata || {}).full_name || '';
   if (!$('c-email').value) $('c-email').value = s.user.email || '';
