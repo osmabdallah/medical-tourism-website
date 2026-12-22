@@ -44,7 +44,7 @@ $('l-magic').addEventListener('click', function(){
 
 CA.ready.then(function(db){
   // Already signed in?
-  db.auth.getSession().then(function(r){ if (r.data.session && !location.hash.match(/type=recovery/)) go(next); });
+  CA.session().then(function(s){ if (s && !location.hash.match(/type=recovery/)) go(next); });
   db.auth.onAuthStateChange(function(event){
     if (event === 'PASSWORD_RECOVERY') { document.querySelector('.acct-tabs').hidden = true; show('f-newpw'); }
     else if (event === 'SIGNED_IN' && $('f-newpw').hidden) go(next);

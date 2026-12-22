@@ -20,16 +20,16 @@ function phone(n){
 if (!CA.configured) { location.replace('./'); return; }
 
 CA.ready.then(function(db){
-  db.auth.getSession().then(function(r){
-    if (!r.data.session) { location.replace('login.html'); return; }
-    start(db, r.data.session);
+  CA.session().then(function(s){
+    if (!s) { location.replace('login.html'); return; }
+    start(db, s);
   });
   db.auth.onAuthStateChange(function(e){ if (e === 'SIGNED_OUT') location.replace('./'); });
 });
 
 function start(db, session){
   var call = function(fn, args){ return db.rpc(fn, args || {}).then(function(r){ if (r.error) throw r.error; return r.data; }); };
-  $('p-logout').addEventListener('click', function(){ db.auth.signOut(); });
+  $('p-who').textContent = 'Logged in as ' + session.user.email;
 
   function load(){
     return Promise.all([call('portal_me'), call('portal_requests'), call('portal_trips'), call('portal_messages')]).then(function(res){
