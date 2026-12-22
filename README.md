@@ -10,12 +10,11 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves it straig
 | --- | --- |
 | Homepage | `index.html` |
 | Packages | `packages.html` |
-| Doctors and clinics | `clinics.html` |
 | Price comparison | `price-comparison.html` |
 | How it works | `how-it-works.html` |
 | Book now / Customize | `book.html` (`?package=luxury&customize=1`) |
 
-Clinic names, ratings and prices are placeholders.
+`clinics.html` only sends old links to the homepage. The Doctors and clinics page comes back once the first partner clinics have signed.
 
 ## Getting quote requests by email
 

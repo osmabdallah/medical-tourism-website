@@ -128,7 +128,7 @@ function start(db, session){
     var price = o.amount != null ? Number(o.amount).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + esc(o.currency || '') : '';
     return '<div class="p-offer"><span class="p-offer-label">Your offer</span>' + (price ? '<b class="p-offer-price">' + price + '</b>' : '') +
       (o.details ? '<p>' + esc(o.details) + '</p>' : '') +
-      (status === 'Confirmed' || status === 'Closed' ? '' : '<p class="muted small">We hold this price for a few days. To confirm, message us below or on WhatsApp.</p>') + '</div>';
+      (status === 'Confirmed' || status === 'Closed' ? '' : '<p class="muted small">We hold this price for a few days. To confirm, message us below or <a href="https://wa.me/201002110109" target="_blank" rel="noopener">on WhatsApp</a>.</p>') + '</div>';
   }
 
   function renderRequests(reqs){

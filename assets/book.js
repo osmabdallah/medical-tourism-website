@@ -383,7 +383,7 @@ form.addEventListener('submit', function(e){
     .then(done)
     .catch(function(){
       btn.disabled = false; btn.textContent = 'Book now';
-      $('errbox').hidden = false; $('errbox').textContent = 'Something went wrong sending your request. Please try again, or message us on WhatsApp.';
+      $('errbox').hidden = false; $('errbox').innerHTML = 'Something went wrong sending your request. Please try again, or <a href="https://wa.me/201002110109" target="_blank" rel="noopener">message us on WhatsApp</a> (+20 100 211 0109).';
     });
 });
 })();
