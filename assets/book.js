@@ -226,7 +226,7 @@ function payload(){
   var heard = val('b-source') === 'Other' ? 'Other: ' + val('b-source-other') : val('b-source');
   return {
     request_type: $('b-type').value, arrange: all('arrange').concat($('b-call').checked ? ['Free 15-minute call'] : []), services: all('service'),
-    other_specialty: $('b-other').checked ? val('b-other-text') : '', details: val('b-details'),
+    other_specialty: $('b-other').checked ? val('b-other-text') : '', details: val('b-details') + (toothTicked().length ? '\n\nTeeth per person: ' + toothTicked().map(function(v){ return v + ' ' + (teeth[v] || 1); }).join(', ') : ''),
     package: picked ? picked.value : '', more_details: val('b-more'),
     name: val('b-name'), email: val('b-email'), phone: val('b-phone'), country: val('b-country'), airport: airport,
     travel_when: val('b-when'), arrival_date: val('b-date'), length_of_stay: val('b-length'),
@@ -253,13 +253,14 @@ function estimate(){
   if (wants('Airport pickup and drop-off')) { sum += 2 * Math.ceil(people / 3) * P.ride[tier]; parts.push('airport pickup and drop-off'); }
   if (wants('Tours and activities')) { sum += people * P.tours[tier] * (nights > 3 ? 2 : 1); parts.push('tours and activities'); }
   if (wants('Treatment')) {
-    var priced = 0, open = [];
+    var priced = 0, single = false, open = [];
     form.querySelectorAll('input[name=service]:checked').forEach(function(i){
       var cost = P.treatments[i.value];
       if (cost === undefined) { open.push(i.id === 'b-other' ? ($('b-other-text').value.trim() || 'your other treatment') : i.value); return; }
-      sum += patients * cost; priced++;
+      var per = P.perTooth.indexOf(i.value) >= 0;
+      sum += patients * cost * (per ? teeth[i.value] || 1 : 1); priced++; if (!per) single = true;
     });
-    if (priced) { parts.push(priced === 1 ? 'your treatment' : 'your treatments'); notes.push('Each treatment is counted once per person, such as one tooth or one session.'); }
+    if (priced) { parts.push(priced === 1 ? 'your treatment' : 'your treatments'); if (single) notes.push('Treatments are counted as one session or procedure per person.'); }
     if (open.length) notes.push('Not in this range yet: ' + open.join(', ') + '. We price ' + (open.length === 1 ? 'it' : 'them') + ' in your quote.');
   }
   if (stay === 'Not sure yet' && wants('Hotel')) notes.push('We assumed a stay of one week.');
@@ -268,6 +269,30 @@ function estimate(){
   notes.push('This is an estimate. Your quote has the exact price.');
   return { missing: [], low: sum * (1 - P.spread), high: sum * (1 + P.spread), people: people, parts: parts, notes: notes };
 }
+// Per-tooth treatments: once ticked, ask how many. Kept when a treatment is unticked and ticked again.
+var teeth = {};
+function toothTicked(){
+  var per = (window.CAREABROAD_PRICES || {}).perTooth || [];
+  return Array.prototype.map.call(form.querySelectorAll('input[name=service]:checked'), function(i){ return i.value; }).filter(function(v){ return per.indexOf(v) >= 0; });
+}
+function paintQty(){
+  $('qty').innerHTML = toothTicked().map(function(v){
+    var n = teeth[v] || 1, btn = function(d, sign, word){
+      return '<button type="button" class="qty-btn" data-t="' + v + '" data-d="' + d + '" aria-label="' + word + ', ' + v + '"' + (n + d < 1 || n + d > 32 ? ' disabled' : '') + '>' + sign + '</button>';
+    };
+    return '<div class="qty-row"><span>' + v + ': how many teeth per person?</span><span class="qty-set">' + btn(-1, '−', 'One less') + '<b aria-live="polite">' + n + '</b>' + btn(1, '+', 'One more') + '</span></div>';
+  }).join('');
+}
+$('seg-panels').addEventListener('change', function(){ grow($('qty'), paintQty); });
+$('qty').addEventListener('click', function(e){
+  var b = e.target.closest('.qty-btn'); if (!b) return;
+  var t = b.dataset.t, d = b.dataset.d;
+  teeth[t] = (teeth[t] || 1) + Number(d); paintQty();
+  var again = $('qty').querySelector('[data-t="' + t + '"][data-d="' + d + '"]');
+  if (again.disabled) again = $('qty').querySelector('[data-t="' + t + '"]:not(:disabled)');
+  again.focus({ preventScroll: true });
+});
+
 function paintRange(){
   var e = estimate(), usd = function(v){ return '$' + (Math.round(v / 10) * 10).toLocaleString('en-US'); };
   var list = function(a){ return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0]; };

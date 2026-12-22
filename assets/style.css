@@ -147,3 +147,10 @@ input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}
 .range-sum{font:800 clamp(28px,4vw,38px)/1.15 'Plus Jakarta Sans','Jakarta Fallback',system-ui,sans-serif;letter-spacing:-.02em;color:#2A1A14}
 .range-note{font-size:14px;color:#6B4A3E}
 @media (prefers-reduced-motion:reduce){.bstep::after,.bstep-dot,.bstep-name,.bstep-tick,.bnav .btn.light{transition:none!important}}
+.qty{display:flex;flex-direction:column;gap:10px}
+.qty:empty{display:none}
+.qty-row{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#FFF6EC;border-radius:16px;padding:10px 12px 10px 16px;font-weight:600;font-size:15px;color:#2A1A14}
+.qty-set{display:flex;align-items:center;gap:8px;flex:none}
+.qty-set b{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
+.qty-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid #EAD3BC;background:#FFFFFF;color:#C63F1E;font:700 20px/1 'Figtree','Figtree Fallback',system-ui,sans-serif;cursor:pointer}
+.qty-btn:disabled{opacity:.4;cursor:default}
