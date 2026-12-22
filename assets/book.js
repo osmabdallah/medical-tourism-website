@@ -237,38 +237,27 @@ function payload(){
 // Price range at the bottom of step 3: add everything up, then show the total minus and plus the spread.
 // Amounts are in assets/prices.js. Returns null while something required is missing, and also when a ticked
 // treatment has no price yet, because the range would look far too low without it.
-function listOf(a){ return a.length > 2 ? a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1] : a.join(' and '); }
-// A treatment as it reads mid-sentence: "full mouth veneers", "dental implants (2 implants)", "root canal (1 tooth)", "LASIK"
-function careName(v, per){
-  var name = /^(Botox|Invisalign|[A-Z]{2})/.test(v) ? v : v.charAt(0).toLowerCase() + v.slice(1), n = per ? toothCount(v) : 0;
-  if (!per) return name;
-  if (full[v]) return 'full mouth ' + name;
-  return name + ' (' + n + (v === 'Dental implants' ? (n === 1 ? ' implant)' : ' implants)') : (n === 1 ? ' tooth)' : ' teeth)'));
-}
 function estimate(){
   var P = window.CAREABROAD_PRICES;
   if (!P || !stepDone(1) || !stepDone(2) || !stepDone(3)) return null;
   var tier = form.querySelector('input[name=package]:checked').value, country = $('b-country').value;
   var nights = P.nights[$('b-length').value], people = Number($('b-people').value);
-  var patients = people > 1 ? Number($('b-patients').value) : 1, sum = 0, unpriced = false, parts = [], care = [];
+  var patients = people > 1 ? Number($('b-patients').value) : 1, sum = 0, unpriced = false, parts = [], care = false;
   var wants = function(v){ return !custom.checked || !!form.querySelector('input[name=arrange][value="' + v + '"]:checked'); };
-  if (wants('Flights') && country !== 'Egypt') { sum += people * P.flights[P.near.indexOf(country) >= 0 ? 'near' : 'far'][tier]; parts.push('return flights'); }
-  if (wants('Hotel')) { sum += Math.ceil(people / 2) * nights * P.hotel[tier]; parts.push(nights + (nights === 1 ? ' hotel night' : ' hotel nights')); }
+  if (wants('Flights') && country !== 'Egypt') { sum += people * P.flights[P.near.indexOf(country) >= 0 ? 'near' : 'far'][tier]; parts.push('flights'); }
+  if (wants('Hotel')) { sum += Math.ceil(people / 2) * nights * P.hotel[tier]; parts.push('hotel stay'); }
   if (wants('Airport pickup and drop-off')) { sum += 2 * Math.ceil(people / 3) * P.ride[tier]; parts.push('airport pickup and drop-off'); }
   if (wants('Tours and activities')) { sum += people * P.tours[tier] * (nights > 3 ? 2 : 1); parts.push('tours and activities'); }
   if (wants('Treatment')) form.querySelectorAll('input[name=service]:checked').forEach(function(i){
     var cost = P.treatments[i.value];
     if (cost === undefined) { unpriced = true; return; }
-    var per = P.perTooth.indexOf(i.value) >= 0;
-    sum += patients * cost * (per ? toothCount(i.value) : 1);
-    care.push(careName(i.value, per));
+    sum += patients * cost * (P.perTooth.indexOf(i.value) >= 0 ? toothCount(i.value) : 1); care = true;
   });
-  // One traveller: one list. A group: the treatments come last, with how many people they are for.
-  var covers = people === 1 ? 'your ' + listOf(parts.concat(care)) : people + ' travellers: ' + listOf(parts) +
-    (care.length ? (parts.length ? ', plus ' : '') + listOf(care) + ' for ' + patients + (patients === 1 ? ' person' : ' people') : '');
+  if (care) parts.push('all treatments');
+  var covers = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
   return unpriced || !sum ? null : {
     low: sum * (1 - P.spread), high: sum * (1 + P.spread),
-    covers: 'Estimated price for ' + covers + '. Your quote will have the exact price.'
+    covers: 'Estimated price for your ' + covers + '. Your quote will have the exact price.'
   };
 }
 // Per-tooth treatments: once ticked, ask how many. Kept when a treatment is unticked and ticked again.
