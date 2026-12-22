@@ -25,16 +25,51 @@ function inject(resolve){
   document.head.appendChild(s);
 }
 
+// The login remembered by this browser, checked once per page with the server: one that has ended or whose
+// account no longer exists counts as logged out. If the server can't be reached, the remembered login stands.
+var checked;
 CA.session = function(){
-  return CA.ready.then(function(db){ return db ? db.auth.getSession().then(function(r){ return r.data.session; }) : null; });
+  return checked || (checked = CA.ready.then(function(db){
+    if (!db) return null;
+    return db.auth.getSession().then(function(r){
+      var s = r.data.session;
+      if (!s) return null;
+      return db.auth.getUser().then(function(u){
+        var bad = u.error && (u.error.name === 'AuthSessionMissingError' || u.error.status === 401 || u.error.status === 403);
+        return bad ? forget(db).then(function(){ return null; }) : s;
+      });
+    });
+  }));
 };
+// Log out on this device, even when the server can't be reached
+function forget(db){
+  return db.auth.signOut({ scope: 'local' }).catch(function(e){ return { error: e }; }).then(function(r){
+    if (r.error) try { localStorage.removeItem('sb-' + new URL(cfg.supabaseUrl).hostname.split('.')[0] + '-auth-token'); } catch (e) {}
+  });
+}
 
-// Header: show "Log in" for visitors and "My trips" when signed in
+// Header: show "Log in" for visitors, "My trips" and "Log out" when signed in
 function paintHeader(session){
   document.querySelectorAll('[data-account-link]').forEach(function(a){
     a.hidden = !CA.login;
     a.textContent = session ? 'My trips' : 'Log in';
     a.href = session ? 'account.html' : 'login.html';
+    var out = a.parentNode.querySelector('.navout');
+    if (!out) {
+      out = document.createElement('button');
+      out.type = 'button'; out.className = 'navlink navout'; out.textContent = 'Log out';
+      out.addEventListener('click', logout);
+      a.after(out);
+    }
+    out.hidden = !CA.login || !session;
+    out.title = session ? 'Logged in as ' + session.user.email : '';
+  });
+}
+function logout(){
+  this.disabled = true;
+  CA.ready.then(forget).then(function(){
+    if (page === 'account.html') location.replace('./');
+    else location.reload();   // also clears the account's details from the booking form
   });
 }
 // Someone who started booking, then logged in or created an account, goes back to the booking form
@@ -51,8 +86,10 @@ document.addEventListener('DOMContentLoaded', function(){
   paintHeader(null);
   CA.ready.then(function(db){
     if (!db) return;
-    db.auth.getSession().then(function(r){ paintHeader(r.data.session); resume(r.data.session); });
-    db.auth.onAuthStateChange(function(_e, s){ paintHeader(s); resume(s); });
+    CA.session().then(function(s){ paintHeader(s); resume(s); });
+    db.auth.onAuthStateChange(function(e, s){ if (e !== 'INITIAL_SESSION') { paintHeader(s); resume(s); } });
   });
 });
+// Going back to a page the browser kept in memory: it may be from before logging in or out
+window.addEventListener('pageshow', function(e){ if (e.persisted && CA.db) location.reload(); });
 })();

@@ -135,8 +135,7 @@ function fillFullName(name){
 // Logged in: say the request is saved to the account and fill in name/email. Guest: offer to log in.
 if (window.CA && CA.login) CA.ready.then(function(db){
   if (!db) return;
-  db.auth.getSession().then(function(r){
-    var s = r.data.session;
+  CA.session().then(function(s){
     if (s) {
       var name = (s.user.user_metadata || {}).full_name || '';
       $('b-email').value = s.user.email;
