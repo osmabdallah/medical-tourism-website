@@ -243,7 +243,7 @@ function payload(){
     email: val('b-email'), phone: val('b-phone'), country: val('b-country'), airport: airport,
     travel_when: val('b-when'), arrival_date: val('b-date'), length_of_stay: val('b-length'),
     people: val('b-people'), patients_count: $('f-patients').hidden ? '' : val('b-patients'), budget: val('b-budget'),
-    heard_about_us: heard, website: (form.querySelector('input[name=website]') || {}).value || ''
+    heard_about_us: heard
   };
 }
 
@@ -372,7 +372,11 @@ form.addEventListener('submit', function(e){
   var jobs = [];
   if (CA.configured) jobs.push(CA.ready.then(function(db){
     if (!db) throw new Error('offline');
-    return db.rpc('submit_quote_request', { p: payload() }).then(function(r){ if (r.error) throw r.error; });
+    return db.rpc('submit_quote_request', { p: payload() }).then(function(r){
+      if (r.error) throw r.error;
+      // Saved requests get a reference such as R-1042. Without one nothing was saved, so never say "Request sent".
+      if (!/^R-\d+$/.test(r.data)) throw new Error('not saved');
+    });
   }));
   if (FORM_ENDPOINT) jobs.push(fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
     .then(function(r){ if (!r.ok) throw new Error(); }));
