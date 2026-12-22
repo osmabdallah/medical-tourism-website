@@ -11,7 +11,7 @@ window.CAREABROAD_PRICES = {
   // Tours and activities, per traveller, for stays up to 3 days. Longer stays count double.
   tours: { Basic: 250, Premium: 350, Luxury: 550 },
   // Egypt median price per treatment (the same benchmark as the price comparison in home.js), per person treated.
-  // Treatments that are missing here have no Egypt price yet: the form says they are priced in the quote.
+  // Treatments that are missing here have no Egypt price yet: no range is shown when one is ticked.
   treatments: {
     'Root canal': 80, 'Wisdom tooth removal': 50, 'Veneers': 130, 'Crowns and bridges': 100, 'Braces': 590,
     'Invisalign': 1120, 'Teeth whitening': 100, 'Dental fillings': 30, 'Dental implants': 350,

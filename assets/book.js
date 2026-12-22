@@ -235,40 +235,26 @@ function payload(){
   };
 }
 
-// Price range in step 3: add everything up, then show the total minus and plus the spread. Amounts are in assets/prices.js.
+// Price range at the bottom of step 3: add everything up, then show the total minus and plus the spread.
+// Amounts are in assets/prices.js. Returns null while something required is missing, and also when a ticked
+// treatment has no price yet, because the range would look far too low without it.
 function estimate(){
-  var P = window.CAREABROAD_PRICES, picked = form.querySelector('input[name=package]:checked');
-  var country = $('b-country').value, stay = $('b-length').value, people = Number($('b-people').value);
-  var patients = people > 1 ? Number($('b-patients').value) : 1, missing = [];
-  if (!country) missing.push('the country you live in');
-  if (!stay) missing.push('how long you are staying');
-  if (!patients) missing.push('how many will be having treatment');
-  if (!P || !picked || missing.length) return { missing: missing };
-  var tier = picked.value, nights = P.nights[stay], sum = 0, parts = [], notes = [];
+  var P = window.CAREABROAD_PRICES;
+  if (!P || !stepDone(1) || !stepDone(2) || !stepDone(3)) return null;
+  var tier = form.querySelector('input[name=package]:checked').value, country = $('b-country').value;
+  var nights = P.nights[$('b-length').value], people = Number($('b-people').value);
+  var patients = people > 1 ? Number($('b-patients').value) : 1, sum = 0, unpriced = false;
   var wants = function(v){ return !custom.checked || !!form.querySelector('input[name=arrange][value="' + v + '"]:checked'); };
-  if (wants('Flights') && country !== 'Egypt') {
-    sum += people * P.flights[P.near.indexOf(country) >= 0 ? 'near' : 'far'][tier]; parts.push('return flights');
-  }
-  if (wants('Hotel')) { sum += Math.ceil(people / 2) * nights * P.hotel[tier]; parts.push(nights + (nights === 1 ? ' hotel night' : ' hotel nights')); }
-  if (wants('Airport pickup and drop-off')) { sum += 2 * Math.ceil(people / 3) * P.ride[tier]; parts.push('airport pickup and drop-off'); }
-  if (wants('Tours and activities')) { sum += people * P.tours[tier] * (nights > 3 ? 2 : 1); parts.push('tours and activities'); }
-  if (wants('Treatment')) {
-    var priced = 0, single = false, open = [];
-    form.querySelectorAll('input[name=service]:checked').forEach(function(i){
-      var cost = P.treatments[i.value];
-      if (cost === undefined) { open.push(i.id === 'b-other' ? ($('b-other-text').value.trim() || 'your other treatment') : i.value); return; }
-      var per = P.perTooth.indexOf(i.value) >= 0;
-      sum += patients * cost * (per ? toothCount(i.value) : 1); priced++;
-      if (per && full[i.value]) notes.push('Full mouth is counted as ' + toothCount(i.value) + ' ' + (i.value === 'Dental implants' ? 'implants' : i.value === 'Veneers' ? 'veneers' : 'crowns') + ' per person.'); if (!per) single = true;
-    });
-    if (priced) { parts.push(priced === 1 ? 'your treatment' : 'your treatments'); if (single) notes.push('Treatments are counted as one session or procedure per person.'); }
-    if (open.length) notes.push('Not in this range yet: ' + open.join(', ') + '. We price ' + (open.length === 1 ? 'it' : 'them') + ' in your quote.');
-  }
-  if (stay === 'Not sure yet' && wants('Hotel')) notes.push('We assumed a stay of one week.');
-  if (stay === 'More than a month' && wants('Hotel')) notes.push('We counted the first 30 nights.');
-  if (people === 5) notes.push('We counted 5 travellers.');
-  notes.push('This is an estimate. Your quote has the exact price.');
-  return { missing: [], low: sum * (1 - P.spread), high: sum * (1 + P.spread), people: people, parts: parts, notes: notes };
+  if (wants('Flights') && country !== 'Egypt') sum += people * P.flights[P.near.indexOf(country) >= 0 ? 'near' : 'far'][tier];
+  if (wants('Hotel')) sum += Math.ceil(people / 2) * nights * P.hotel[tier];
+  if (wants('Airport pickup and drop-off')) sum += 2 * Math.ceil(people / 3) * P.ride[tier];
+  if (wants('Tours and activities')) sum += people * P.tours[tier] * (nights > 3 ? 2 : 1);
+  if (wants('Treatment')) form.querySelectorAll('input[name=service]:checked').forEach(function(i){
+    var cost = P.treatments[i.value];
+    if (cost === undefined) { unpriced = true; return; }
+    sum += patients * cost * (P.perTooth.indexOf(i.value) >= 0 ? toothCount(i.value) : 1);
+  });
+  return unpriced || !sum ? null : { low: sum * (1 - P.spread), high: sum * (1 + P.spread) };
 }
 // Per-tooth treatments: once ticked, ask how many. Kept when a treatment is unticked and ticked again.
 var teeth = {}, full = {};
@@ -300,18 +286,12 @@ $('qty').addEventListener('click', function(e){
 
 function paintRange(){
   var e = estimate(), usd = function(v){ return '$' + (Math.round(v / 10) * 10).toLocaleString('en-US'); };
-  var list = function(a){ return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0]; };
-  var put = function(id, t){ if ($(id).textContent !== t) $(id).textContent = t; $(id).hidden = !t; };
-  if (e.missing.length || !e.high) {
-    put('range-sum', ''); put('range-note', '');
-    put('range-text', e.missing.length ? 'Tell us ' + list(e.missing) + ' to see it.' : 'We price this in your quote.');
-    return;
-  }
-  put('range-sum', usd(e.low) + ' to ' + usd(e.high));
-  put('range-text', 'In US dollars, for ' + (e.people === 1 ? '1 traveller' : e.people + ' travellers') + ': ' + list(e.parts) + '.');
-  put('range-note', e.notes.join(' '));
+  if (e) $('range-sum').textContent = usd(e.low) + ' to ' + usd(e.high);
+  if ($('range').hidden === !e) return;
+  var flip = function(){ $('range').hidden = !e; };
+  if (step === LAST) grow($('range-slot'), flip); else flip();
 }
-form.addEventListener('change', function(){ if (step === LAST) paintRange(); });
+['input', 'change'].forEach(function(ev){ form.addEventListener(ev, function(){ if (step === LAST) paintRange(); }); });
 
 // The three steps: package, treatment, your details. Only the open one shows, and the circles
 // at the top lead back to finished steps. Each step is in the browser history, so the phone's
