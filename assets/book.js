@@ -122,6 +122,16 @@ for (var m = 1; m <= 6; m++) {
   $('b-when').insertBefore(new Option(MONTHS[month.getMonth()] + ' ' + month.getFullYear()), $('b-when-flexible'));
 }
 
+// Accounts keep one full name: the first word goes in First name and the rest in Last name, for them to check
+function fillName(first, last){
+  if ($('b-first').value || $('b-last').value) return;
+  $('b-first').value = first || ''; $('b-last').value = last || '';
+}
+function fillFullName(name){
+  var words = (name || '').trim().split(/\s+/);
+  fillName(words[0], words.slice(1).join(' '));
+}
+
 // Logged in: say the request is saved to the account and fill in name/email. Guest: offer to log in.
 if (window.CA && CA.login) CA.ready.then(function(db){
   if (!db) return;
@@ -131,11 +141,12 @@ if (window.CA && CA.login) CA.ready.then(function(db){
       var name = (s.user.user_metadata || {}).full_name || '';
       $('b-email').value = s.user.email;
       $('b-email').readOnly = true;
-      if (!$('b-name').value && name) $('b-name').value = name;
       // Fill in what they told us last time
       db.rpc('portal_me').then(function(res){
         var me = res.data || {};
-        if (!$('b-name').value && me.full_name) $('b-name').value = me.full_name;
+        // Names exactly as typed on their last request, if there is one
+        if (me.first_name && me.last_name) fillName(me.first_name, me.last_name);
+        else fillFullName(me.full_name || name);
         if (!$('b-phone').value && me.phone) $('b-phone').value = me.phone;
         if (!$('b-country').value && me.country && [].some.call($('b-country').options, function(o){ return o.value === me.country; })) {
           $('b-country').value = me.country; updateAirport(); paintRange();
@@ -188,7 +199,8 @@ function checks(){
     ['sect-service', 'the service you need', any('service'), 2],
     ['b-other-text', 'the specialty you need', !$('b-other').checked || !!val('b-other-text'), 2],
     ['b-details', 'a description of the treatment', !!val('b-details'), 2],
-    ['b-name', 'full name', !!val('b-name'), 3],
+    ['b-first', 'first name', !!val('b-first'), 3],
+    ['b-last', 'last name', !!val('b-last'), 3],
     ['b-email', 'email', /.+@.+\..+/.test(val('b-email') || ''), 3],
     ['b-phone', 'WhatsApp number', (val('b-phone') || '').replace(/\D/g, '').length >= 7, 3],
     ['b-country', 'country', !!val('b-country'), 3],
@@ -227,7 +239,8 @@ function payload(){
     request_type: $('b-type').value, arrange: all('arrange').concat($('b-call').checked ? ['Free 15-minute call'] : []), services: all('service'),
     other_specialty: $('b-other').checked ? val('b-other-text') : '', details: val('b-details') + (toothTicked().length ? '\n\nHow many per person: ' + toothTicked().map(function(v){ return v + ' ' + toothCount(v) + (full[v] ? ' (full mouth)' : ''); }).join(', ') : ''),
     package: picked ? picked.value : '', more_details: val('b-more'),
-    name: val('b-name'), email: val('b-email'), phone: val('b-phone'), country: val('b-country'), airport: airport,
+    name: val('b-first') + ' ' + val('b-last'), first_name: val('b-first'), last_name: val('b-last'),
+    email: val('b-email'), phone: val('b-phone'), country: val('b-country'), airport: airport,
     travel_when: val('b-when'), arrival_date: val('b-date'), length_of_stay: val('b-length'),
     people: val('b-people'), patients_count: $('f-patients').hidden ? '' : val('b-patients'), budget: val('b-budget'),
     heard_about_us: heard, website: (form.querySelector('input[name=website]') || {}).value || ''
