@@ -151,8 +151,7 @@ if (window.CA && CA.login) CA.ready.then(function(db){
       });
     } else {
       var back = 'login.html?next=book&from=' + encodeURIComponent(location.search);
-      // Ask once per visit: log in, or carry on as a guest
-      if (sessionStorage.getItem('ca-guest')) return;
+      // Ask every time a booking is started: log in, or carry on as a guest
       var box = document.createElement('div');
       box.className = 'choice-overlay';
       box.innerHTML = '<div class="choice-card" role="dialog" aria-modal="true" aria-labelledby="choice-title" tabindex="-1">' +
@@ -162,7 +161,7 @@ if (window.CA && CA.login) CA.ready.then(function(db){
         '<a class="btn light" href="' + back + '&tab=signup">Create an account</a>' +
         '<button type="button" class="choice-guest">Continue as guest</button></div>';
       document.body.appendChild(box);
-      var guest = function(){ sessionStorage.setItem('ca-guest', '1'); box.remove(); };
+      var guest = function(){ box.remove(); };
       box.querySelector('.choice-guest').addEventListener('click', guest);
       // Focus the window itself, not a button, so no button opens with a focus ring around it
       box.querySelector('.choice-card').focus();
