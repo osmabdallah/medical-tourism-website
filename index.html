@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Figtree:wght@400;500;600&display=swap">
 <link rel="icon" href="assets/icon-v5.svg" type="image/svg+xml"><link rel="icon" href="assets/icon-v5-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="assets/apple-touch-icon-v3.png">
-<link rel="stylesheet" href="assets/style.css?v=20261228p"><link rel="stylesheet" href="assets/story.css?v=20261228p">
+<link rel="preload" as="script" href="assets/story.js?v=20261228r"><link rel="stylesheet" href="assets/style.css?v=20261228r"><link rel="stylesheet" href="assets/story.css?v=20261228r">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -131,6 +131,14 @@
 <body>
 <div style="font-family: 'Figtree', 'Figtree Fallback', system-ui, sans-serif; color: #2A1A14; background: #FFFBF6; font-size: 17px; line-height: 1.55; min-width: 0">
 <div class="story">
+<script>
+// Hide the About us scenes before the first paint, so nothing from them flashes. If story.js never starts, show them as plain sections.
+(function(story){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  story.classList.add('motion');
+  addEventListener('load', function(){ if (!story.started) story.classList.remove('motion'); });
+})(document.currentScript.parentNode);
+</script>
 <div class="story-bg" aria-hidden="true">
 <picture>
 <source media="(max-width: 760px), (max-aspect-ratio: 4/5)" srcset="assets/hero-oasis-phone.webp" type="image/webp">
@@ -226,10 +234,10 @@
 </div>
 </footer>
 </div>
-<script src="assets/story.js?v=20261228p"></script>
-<script src="assets/home.js?v=20261228p"></script>
-<script src="assets/config.js?v=20261228p"></script>
-<script src="assets/ca.js?v=20261228p"></script>
-<script src="assets/analytics.js?v=20261228p"></script>
+<script src="assets/story.js?v=20261228r"></script>
+<script src="assets/home.js?v=20261228r"></script>
+<script src="assets/config.js?v=20261228r"></script>
+<script src="assets/ca.js?v=20261228r"></script>
+<script src="assets/analytics.js?v=20261228r"></script>
 </body>
 </html>

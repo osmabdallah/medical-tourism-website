@@ -142,7 +142,7 @@ html{background:#FFFBF6}
 .motion .car .pic{transform:translateX(calc((1 - var(--k,0))*-90vw)) rotate(calc((1 - var(--k,0))*-5deg))}
 .motion .hotel .pic{transform:scale(calc(.7 + .3*var(--k,0)),var(--k,0));transform-origin:50% 100%}
 .motion .doctor .pic{transform:translateY(calc((1 - var(--k,0))*-85vh)) rotate(calc((1 - var(--k,0))*40deg))}
-.measure .scene *{transform:none!important;animation:none!important}
+.measure .scene *{transform:none!important;animation:none!important;transition:none!important}
 .motion .cap{opacity:var(--c,0);transform:translateY(calc((1 - var(--c,0))*16px))}
 .motion .route{opacity:var(--t,0);clip-path:inset(-20px calc((1 - var(--line,0))*100%) -20px -10%)}
 .motion .net>div{opacity:var(--n,0);transform:translateX(calc((1 - var(--n,0))*50px))}
