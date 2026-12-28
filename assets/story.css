@@ -19,20 +19,29 @@
 .hero-btns .btn{min-height:56px;font-size:17px}
 .hero-btns .btn.cream{background:#FFFAF4;color:#2A1A14}
 .hero-btns .btn.cream:hover{background:#FFEEDA}
-/* About us, on the orange */
-.about{max-width:1200px;margin:0 auto;padding:46vh 24px 22vh;display:flex;flex-direction:column;gap:clamp(200px,46vh,460px)}
-.about-big{font:800 clamp(30px,5.2vw,72px)/1.1 'Plus Jakarta Sans','Jakarta Fallback',system-ui,sans-serif;letter-spacing:-.03em;max-width:15em;text-wrap:balance}
-.about-mid{font:600 clamp(22px,2.5vw,32px)/1.35 'Figtree','Figtree Fallback',system-ui,sans-serif;max-width:26em;margin-top:28px;text-wrap:balance}
-.about-care{list-style:none;margin:20px 0 0;padding:0;font:800 clamp(44px,8.4vw,116px)/1.12 'Plus Jakarta Sans','Jakarta Fallback',system-ui,sans-serif;letter-spacing:-.04em}
-.about-care li{padding:.12em 0;border-top:1.5px solid rgba(255,255,255,.45)}
-.about-care li:last-child{border-bottom:1.5px solid rgba(255,255,255,.45)}
-.partners{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
-.partners li{background:#FFFAF4;color:#6B4A3E;border-radius:18px;min-height:104px;padding:18px;display:grid;place-items:center;text-align:center;font-weight:600;font-size:15px}
-.partners img{max-width:100%;max-height:60px}
-/* Only when the script runs: words light up and rows rise as they come into view */
-.motion .w{opacity:calc(.22 + .78*var(--on,0));transition:opacity .35s linear}
-.motion .rise{opacity:0;transform:translateY(44px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
-.motion .rise.in{opacity:1;transform:none}
+/* About us: everything sits on one orange screen. By default it is a plain section; with the script (.motion)
+   the screen stays in place while its parts appear one by one, then the orange turns white for the prices. */
+.about{box-sizing:border-box;max-width:1200px;margin:0 auto;padding:clamp(28px,7vh,84px) 24px;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(22px,5.4vh,60px) clamp(40px,7vw,110px);align-content:center}
+.about h3,.about p,.about ul{margin:0}
+.about-open{grid-column:1/-1;font-size:clamp(28px,min(5vw,9.2vh),76px);line-height:1.06;letter-spacing:-.035em}
+.about h3{font-size:clamp(20px,min(2.5vw,4.6vh),36px);line-height:1.15;letter-spacing:-.02em}
+.about p{font-size:clamp(16px,min(1.45vw,2.7vh),21px);font-weight:600;line-height:1.42;text-wrap:balance}
+.about h3+p{margin-top:clamp(8px,1.6vh,16px)}
+.about-care ul{list-style:none;padding:0;margin-top:clamp(6px,1.2vh,12px);font:800 clamp(22px,min(3.1vw,5.4vh),44px)/1.1 'Plus Jakarta Sans','Jakarta Fallback',system-ui,sans-serif;letter-spacing:-.03em}
+.about-care li{padding:.2em 0}
+.about-care{grid-column:2;grid-row:2/4}
+.about-net{grid-column:1}
+.partners{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px}
+.about .partners{margin-top:clamp(10px,2.4vh,24px)}
+.partners li{background:#FFFAF4;color:#6B4A3E;border-radius:12px;min-height:clamp(40px,7vh,64px);padding:6px 8px;display:grid;place-items:center;text-align:center;font-weight:600;font-size:13px;line-height:1.2}
+.partners img{max-width:100%;max-height:40px}
+.prices{background:#FFFFFF;color:#2A1A14;padding:80px 0;position:relative}
+.motion .story-white{position:absolute;inset:0;background:#FFFFFF;opacity:var(--white,0)}
+.motion .about-track{margin-top:-100vh;margin-top:-100svh;height:415vh;height:415svh;pointer-events:none}
+.motion .about{position:sticky;top:0;height:100vh;height:100svh;opacity:var(--all,1)}
+.motion .prices{background:none;padding-top:40px}
+.motion .w{opacity:calc(var(--first,0) * (.2 + .8*var(--on,0)))}
+.motion [data-step]{opacity:var(--s,0);transform:translateY(calc((1 - var(--s,0))*36px))}
 @media (max-width:1000px){.hero header{gap:12px 18px}.hero nav{gap:8px 18px}.hero-acts .ghost{display:none}}
 @media (max-width:760px){
 .story-bg img{object-position:50% 45%}
@@ -46,7 +55,10 @@
 .hero-sub{font-size:17px;line-height:1.45}
 .hero-btns{gap:10px}
 .hero-btns .btn{min-height:52px;font-size:16px;padding:0 20px}
-.about{padding-top:38vh}
+.about{grid-template-columns:minmax(0,1fr);padding:20px;gap:clamp(14px,3.2vh,30px)}
+.about-care,.about-net{grid-column:1;grid-row:auto}
+.about-care ul{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:28px;font-size:clamp(21px,6vw,30px)}
+.partners{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.partners li{font-size:11px;padding:4px}
 }
 @media (prefers-reduced-motion:reduce){.story-bg img,.hero-text{transform:none}}
-#about{scroll-margin-top:30vh}
