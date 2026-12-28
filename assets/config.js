@@ -10,7 +10,6 @@ window.CAREABROAD_CONFIG = {
   supabaseUrl: 'https://ferjmahgdjsqikpkumta.supabase.co',
   supabaseKey: 'sb_publishable_eZCmQT7r6zA8q6qc3hH_Dw_0QpJmPjy',
   patientLogin: true,
-  callBookingUrl: '',     // booking page for the free 15-minute call (e.g. Microsoft Bookings). Shown after a request with the call ticked.
   analyticsProvider: '',  // 'umami' or 'plausible'
   analyticsSiteId: ''
 };

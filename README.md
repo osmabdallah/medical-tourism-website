@@ -12,6 +12,7 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves it straig
 | Packages | `packages.html` |
 | Price comparison | `price-comparison.html` |
 | How it works | `how-it-works.html` |
+| Free 15-minute call | `call.html` (the times come from the staff app: Settings > Free call times) |
 | Book now / Customize | `book.html` (`?package=luxury&customize=1`) |
 
 `clinics.html` only sends old links to the homepage. The Doctors and clinics page comes back once the first partner clinics have signed.

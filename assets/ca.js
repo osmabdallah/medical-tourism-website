@@ -8,7 +8,7 @@ var SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/s
 // Pages that only need the login state for the header link load the database library after the page
 // has finished loading, so it never slows down the first view.
 var page = location.pathname.split('/').pop() || 'index.html';
-var needsDbNow = /^(book|login|account)\.html$/.test(page);
+var needsDbNow = /^(book|call|login|account)\.html$/.test(page);
 CA.ready = new Promise(function(resolve){
   if (!CA.configured) { resolve(null); return; }
   if (needsDbNow || document.readyState === 'complete') inject(resolve);

@@ -5,6 +5,8 @@
 // Events counted on top of page views:
 //   "Book now click"         any Book now or Customize button (which page, which package)
 //   "Booking request sent"   the booking form was sent (package and whether it was customized; never names, emails or treatments)
+//   "Free call click"        any button to the free 15-minute call page (which page)
+//   "Free call booked"       a call was booked (nothing else)
 (function(){
 var cfg = window.CAREABROAD_CONFIG || {};
 var provider = (cfg.analyticsProvider || '').toLowerCase(), id = cfg.analyticsSiteId || '';
@@ -45,6 +47,10 @@ if (on && provider === 'umami') {
   }, 250);
 }
 
+// Every link to the free call page counts as a Free call click
+document.addEventListener('click', function(e){
+  if (e.target.closest && e.target.closest('a[href="call.html"]')) window.caTrack('Free call click', { page: location.pathname.split('/').pop() || 'index.html' });
+}, true);
 // Every link to the booking page counts as a Book now click
 document.addEventListener('click', function(e){
   var a = e.target.closest && e.target.closest('a[href^="book.html"]');

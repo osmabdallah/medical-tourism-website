@@ -134,6 +134,9 @@ function start(db, session){
   function renderRequests(reqs){
     if (!reqs.length) { $('p-requests').innerHTML = '<p class="muted">No requests yet. <a href="book.html">Book now</a></p>'; return; }
     $('p-requests').innerHTML = reqs.map(function(r){
+      if (r.call_at) return '<div class="p-req"><div class="p-req-head"><b>Free 15-minute call</b><span class="muted small">' + esc(r.ref) + '</span></div>' +
+        '<p class="small">' + (r.call_cancelled || r.status === 'Closed' ? 'This call was cancelled. <a href="call.html">Book another time</a>' :
+          esc(new Date(r.call_at).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) + ' (your time)' + (r.call_token ? '. <a href="call.html#change=' + esc(r.call_token) + '">Change or cancel</a>' : '')) + '</p>' + offer(r.offer, r.status) + '</div>';
       var at = STEPS.indexOf(r.status);
       var steps = r.status === 'Closed' ? '<p class="muted">This request is closed. If you’d like to try again, send a new request.</p>' :
         '<ol class="p-steps">' + STEPS.map(function(s, i){ return '<li class="' + (i < at ? 'done' : i === at ? 'now' : '') + '">' + s + '</li>'; }).join('') + '</ol>';
