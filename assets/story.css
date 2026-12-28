@@ -1,0 +1,52 @@
+/* Homepage opening: one full-screen picture that turns into solid orange as you scroll into "About us" */
+.story{position:relative;background:#E85132;color:#FFFFFF}
+.story-bg{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#E9A79A}
+.story-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 100%;transform:scale(calc(1 + var(--p,0)*.12));transform-origin:62% 70%;will-change:transform}
+.story-veil{position:absolute;inset:0;background:#E85132;opacity:var(--veil,0)}
+.story-in{position:relative;margin-top:-100vh;margin-top:-100lvh}
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#2A1A14}
+.hero header{padding:16px 24px;width:100%;max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px 32px}
+.hero .navlink{color:#2A1A14}
+.hero .navlink:hover{color:#7E2410}
+.hero-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#2A1A14;font:500 32px/1 'Cormorant Garamond','Cormorant Fallback',Georgia,serif;letter-spacing:.01em}
+.hero nav{display:flex;gap:8px 28px;font-size:16px}
+.hero-acts{display:flex;align-items:center;gap:16px}
+.hero-text{max-width:1060px;margin:0 auto;padding:clamp(20px,4.5vh,56px) 24px 48px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;opacity:var(--text,1);transform:translateY(calc(var(--p,0)*-60px))}
+.hero-tag{font:700 14px 'Figtree','Figtree Fallback',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6E1F0D}
+.hero h1{font-size:clamp(34px,min(4.3vw,7.6vh),62px);line-height:1.06;letter-spacing:-.03em;font-weight:800}
+.hero-sub{font-size:20px;font-weight:500;text-wrap:balance}
+.hero-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:6px}
+.hero-btns .btn{min-height:56px;font-size:17px}
+.hero-btns .btn.cream{background:#FFFAF4;color:#2A1A14}
+.hero-btns .btn.cream:hover{background:#FFEEDA}
+/* About us, on the orange */
+.about{max-width:1200px;margin:0 auto;padding:46vh 24px 22vh;display:flex;flex-direction:column;gap:clamp(200px,46vh,460px)}
+.about-big{font:800 clamp(30px,5.2vw,72px)/1.1 'Plus Jakarta Sans','Jakarta Fallback',system-ui,sans-serif;letter-spacing:-.03em;max-width:15em;text-wrap:balance}
+.about-mid{font:600 clamp(22px,2.5vw,32px)/1.35 'Figtree','Figtree Fallback',system-ui,sans-serif;max-width:26em;margin-top:28px;text-wrap:balance}
+.about-care{list-style:none;margin:20px 0 0;padding:0;font:800 clamp(44px,8.4vw,116px)/1.12 'Plus Jakarta Sans','Jakarta Fallback',system-ui,sans-serif;letter-spacing:-.04em}
+.about-care li{padding:.12em 0;border-top:1.5px solid rgba(255,255,255,.45)}
+.about-care li:last-child{border-bottom:1.5px solid rgba(255,255,255,.45)}
+.partners{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.partners li{background:#FFFAF4;color:#6B4A3E;border-radius:18px;min-height:104px;padding:18px;display:grid;place-items:center;text-align:center;font-weight:600;font-size:15px}
+.partners img{max-width:100%;max-height:60px}
+/* Only when the script runs: words light up and rows rise as they come into view */
+.motion .w{opacity:calc(.22 + .78*var(--on,0));transition:opacity .35s linear}
+.motion .rise{opacity:0;transform:translateY(44px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.motion .rise.in{opacity:1;transform:none}
+@media (max-width:1000px){.hero header{gap:12px 18px}.hero nav{gap:8px 18px}.hero-acts .ghost{display:none}}
+@media (max-width:760px){
+.story-bg img{object-position:50% 45%}
+.hero header{flex-wrap:wrap;padding:14px 20px;gap:10px 16px}
+.hero-brand{font-size:28px}
+.hero-brand svg{width:50px;height:28px}
+.hero nav{order:3;width:100%;justify-content:space-between;gap:12px;font-size:15px}
+.hero-acts .btn{display:none}
+.hero-text{padding:18px 20px 32px;gap:14px}
+.hero-tag{font-size:12px;letter-spacing:.07em}
+.hero-sub{font-size:17px;line-height:1.45}
+.hero-btns{gap:10px}
+.hero-btns .btn{min-height:52px;font-size:16px;padding:0 20px}
+.about{padding-top:38vh}
+}
+@media (prefers-reduced-motion:reduce){.story-bg img,.hero-text{transform:none}}
+#about{scroll-margin-top:30vh}
