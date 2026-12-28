@@ -80,9 +80,9 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 addEventListener('load', function(){ measure(); if (location.hash === '#about') toAbout(); });
 measure();
 
-// Packages, Price comparison and How it works: the picture turns orange as the lower part comes up.
+// Packages, Price comparison and How it works: the picture stays, and the lower parts rise into place.
 function page(){
-  var deep = story.querySelector('.deep'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var rises = story.querySelectorAll('.rise');
   if (!still && 'IntersectionObserver' in window) {
     story.classList.add('moves');
@@ -91,15 +91,5 @@ function page(){
     }, { rootMargin: '0px 0px -10% 0px' });
     rises.forEach(function(el){ io.observe(el); });
   }
-  function paint(){
-    var vh = innerHeight, v = Math.max(0, Math.min(1, (vh * 1.02 - deep.getBoundingClientRect().top) / (vh * .42)));
-    if (scrollY < 2) v = 0;
-    story.style.setProperty('--veil', (v * v * (3 - 2 * v)).toFixed(4));
-  }
-  var busy = false;
-  function next(){ if (!busy) { busy = true; requestAnimationFrame(function(){ busy = false; paint(); }); } }
-  addEventListener('scroll', next, { passive: true });
-  addEventListener('resize', next);
-  paint();
 }
 })();
