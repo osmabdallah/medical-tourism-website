@@ -46,7 +46,7 @@
 .route path{fill:none;stroke:currentColor;stroke-opacity:.6;stroke-width:3.5;stroke-dasharray:2 13;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .net{display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,56px)}
 .net h3{font-size:clamp(21px,min(3vw,5.4vh),42px);line-height:1.1;letter-spacing:-.03em;max-width:13em}
-.net p{font-size:clamp(16px,min(1.6vw,2.9vh),22px);font-weight:600;margin-top:clamp(6px,1.4vh,14px)}
+.net p{max-width:27em;text-wrap:balance;font-size:clamp(16px,min(1.6vw,2.9vh),22px);font-weight:600;margin-top:clamp(6px,1.4vh,14px)}
 .map{flex:none;height:clamp(110px,27vh,250px);width:auto;overflow:visible}
 .map circle{fill:currentColor}
 .map .n{fill:#7FF0E2}
