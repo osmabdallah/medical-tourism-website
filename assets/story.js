@@ -34,6 +34,7 @@ function measure(){
   story.classList.remove('measure');
   story.classList.toggle('motion', moving);
   draw();
+  story.started = true;
 }
 function draw(){
   var unit = hero.offsetHeight, y = Math.max(0, -story.getBoundingClientRect().top / unit);
@@ -85,6 +86,8 @@ function page(){
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var rises = story.querySelectorAll('.rise');
   if (!still && 'IntersectionObserver' in window) {
+    // What is already on the screen stays; only the parts further down rise into place.
+    rises.forEach(function(el){ if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); });
     story.classList.add('moves');
     var io = new IntersectionObserver(function(list){
       list.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
