@@ -3,7 +3,8 @@
 (function(){
 var story = document.querySelector('.story');
 if (!story) return;
-var hero = story.querySelector('.hero'), about = story.querySelector('.about'), prices = story.querySelector('.prices');
+if (story.classList.contains('page')) { page(); return; }
+var hero = story.querySelector('.hero'), about = story.querySelector('.about'), prices = story.querySelector('.prices'), track = story.querySelector('.prices-track');
 var title = about.querySelector('[data-words]'), steps = [].slice.call(about.querySelectorAll('[data-step]'));
 var scenes = [].slice.call(about.querySelectorAll('.scene')), map = about.querySelector('.map');
 var calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -21,10 +22,15 @@ function pop(v){ v = clamp(v) - 1; return 1 + 2.4 * v * v * v + 1.4 * v * v; } /
 function set(el, name, v){ el.style.setProperty(name, v.toFixed(4)); }
 
 // The pinned screen is used only when both scenes fit on it; otherwise they scroll as usual.
-var moving = false;
+var moving = false, holds = false;
 function measure(){
   story.classList.add('motion', 'measure');
   moving = !calm.matches && scenes.every(function(s){ return s.scrollHeight <= about.offsetHeight + 1; });
+  // The prices hold their own screen for a while, if they fit on it.
+  track.classList.add('held');
+  holds = moving && prices.scrollHeight <= prices.offsetHeight + 1;
+  track.classList.toggle('held', holds);
+  if (!holds) document.documentElement.classList.remove('snap');
   story.classList.remove('measure');
   story.classList.toggle('motion', moving);
   draw();
@@ -48,6 +54,10 @@ function draw(){
   set(story, '--line', clamp((y - 1.8) / .75));
   set(story, '--n', ease((y - 2.5) / .22));
   map.classList.toggle('on', y > 2.42);
+  // The prices settle into place once, when you come from above. After that you can scroll on or back freely.
+  var from = track.getBoundingClientRect().top;
+  if (from <= 1) document.documentElement.classList.remove('snap');
+  else if (holds && from > unit) document.documentElement.classList.add('snap');
   // The colour follows the price comparison as it rises, so there is always something on the screen.
   var top = prices.getBoundingClientRect().top / unit;
   set(story, '--ink', clamp((.93 - top) / .15));
@@ -69,4 +79,17 @@ addEventListener('resize', measure);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 addEventListener('load', function(){ measure(); if (location.hash === '#about') toAbout(); });
 measure();
+
+// Packages, Price comparison and How it works: the picture stays, and the lower parts rise into place.
+function page(){
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rises = story.querySelectorAll('.rise');
+  if (!still && 'IntersectionObserver' in window) {
+    story.classList.add('moves');
+    var io = new IntersectionObserver(function(list){
+      list.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    rises.forEach(function(el){ io.observe(el); });
+  }
+}
 })();

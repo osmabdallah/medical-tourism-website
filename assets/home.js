@@ -87,9 +87,11 @@ function render(){
   var q = document.getElementById('cmp-question');
   if (q) q.textContent = item[0] + ' for ' + pct + '* less?';
 }
+// The buttons are drawn again after each choice: keep the keyboard on the chosen one, without moving the page.
+function keep(sel){ var b = document.querySelector(sel); if (b) b.focus({ preventScroll: true }); }
 var cmpCount = document.getElementById('cmp-count');
 if (cmpCount) cmpCount.textContent = specialties.reduce(function(n, s){ return n + s.items.length; }, 0);
-document.getElementById('spec-buttons').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ spec = +b.dataset.s; proc = 0; render(); } });
-document.getElementById('proc-buttons').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ proc = +b.dataset.p; render(); } });
+document.getElementById('spec-buttons').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ spec = +b.dataset.s; proc = 0; render(); keep('[data-s="' + spec + '"]'); document.getElementById('proc-buttons').scrollLeft = 0; } });
+document.getElementById('proc-buttons').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ proc = +b.dataset.p; render(); keep('[data-p="' + proc + '"]'); } });
 render();
 })();
