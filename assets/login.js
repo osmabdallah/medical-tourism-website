@@ -8,6 +8,8 @@ if (from && from.charAt(0) !== '?') from = '';
 var next = q.get('next') === 'book' ? 'book.html' + (from || (q.get('package') ? '?package=' + encodeURIComponent(q.get('package')) : '')) : 'account.html';
 if (next.indexOf('book.html') === 0) { try { localStorage.setItem('ca-next', JSON.stringify({ url: next, t: Date.now() })); } catch (e) {} }
 else { try { localStorage.removeItem('ca-next'); } catch (e) {} }
+// The link in the email was too old or already used. Links to a new password come straight to this page.
+var expired = q.get('expired') === '1' ? 'login' : /[#&]error(_code)?=/.test(location.hash) ? 'reset' : '';
 var here = location.href.split('#')[0].split('?')[0];
 var base = here.replace(/[^\/]*$/, '');
 var magic = false;
@@ -38,12 +40,19 @@ function busy(btn, on, label){ btn.disabled = on; if (label) btn.textContent = l
 function sent(text){ $('sent-text').textContent = text; show('sent'); }
 $('sent-back').addEventListener('click', function(){ tab('login'); });
 
-$('l-magic').addEventListener('click', function(){
-  magic = !magic;
+function useMagic(on){
+  magic = on;
   $('l-pw-field').hidden = magic;
   $('l-btn').textContent = magic ? 'Email me a login link' : 'Log in';
-  this.textContent = magic ? 'Log in with a password instead' : 'Email me a login link instead';
-});
+  $('l-magic').textContent = magic ? 'Log in with a password instead' : 'Email me a login link instead';
+}
+$('l-magic').addEventListener('click', function(){ expired = ''; $('l-expired').hidden = true; useMagic(!magic); });
+if (expired) {
+  tab('login'); useMagic(true);
+  $('l-btn').textContent = 'Email me a new link';
+  $('l-expired').textContent = 'This link has expired or was already used. Enter your email and we’ll send you a new one' + (expired === 'reset' ? ' to choose a new password.' : ' to log in.');
+  $('l-expired').hidden = false;
+}
 
 CA.ready.then(function(db){
   // Already signed in?
@@ -61,6 +70,7 @@ CA.ready.then(function(db){
     e.preventDefault(); err('l-err');
     var email = $('l-email').value.trim();
     if (!/.+@.+\..+/.test(email)) { err('l-err', 'Please enter your email.'); return; }
+    if (expired === 'reset') { sendReset(email); return; }
     var btn = $('l-btn'); busy(btn, true);
     var p = magic
       ? db.auth.signInWithOtp({ email: email, options: { emailRedirectTo: base + next } }).then(function(r){
@@ -72,10 +82,15 @@ CA.ready.then(function(db){
   $('l-forgot').addEventListener('click', function(){
     var email = $('l-email').value.trim();
     if (!/.+@.+\..+/.test(email)) { err('l-err', 'Enter your email above first, then press "Forgot your password?" again.'); return; }
+    sendReset(email);
+  });
+  function sendReset(email){
+    var btn = $('l-btn'); busy(btn, true);
     db.auth.resetPasswordForEmail(email, { redirectTo: base + 'login.html' }).then(function(r){
       if (r.error) err('l-err', r.error); else sent('If there’s an account for ' + email + ', we’ve sent a link to choose a new password.');
+      busy(btn, false);
     });
-  });
+  }
 
   $('f-signup').addEventListener('submit', function(e){
     e.preventDefault(); err('s-err');

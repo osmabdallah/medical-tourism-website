@@ -114,7 +114,9 @@ function updatePatients(){
   }
   show('f-patients', n > 1);
 }
-var today = new Date(); $('b-date').min = today.toISOString().slice(0,10);
+var today = new Date(), pad = function(n){ return (n < 10 ? '0' : '') + n; };
+var TODAY = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
+$('b-date').min = TODAY;
 // Travel months: always the next 6 months, starting with the month after today's.
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 for (var m = 1; m <= 6; m++) {
@@ -171,7 +173,12 @@ if (window.CA && CA.login) CA.ready.then(function(db){
         '<a class="btn light" href="' + back + '&tab=signup">Create an account</a>' +
         '<button type="button" class="choice-guest">Continue as guest</button></div>';
       document.body.appendChild(box);
-      var guest = function(){ box.remove(); };
+      // While it is open, the page behind it can't be reached with the keyboard. Escape carries on as a guest.
+      var behind = [].filter.call(document.body.children, function(el){ return el !== box && !el.inert; });
+      behind.forEach(function(el){ el.inert = true; });
+      var esc = function(e){ if (e.key === 'Escape') guest(); };
+      var guest = function(){ box.remove(); behind.forEach(function(el){ el.inert = false; }); document.removeEventListener('keydown', esc); form.querySelector('.bpanel:not([hidden]) h2').focus({ preventScroll: true }); };
+      document.addEventListener('keydown', esc);
       box.querySelector('.choice-guest').addEventListener('click', guest);
       // Focus the window itself, not a button, so no button opens with a focus ring around it
       box.querySelector('.choice-card').focus();
@@ -188,6 +195,21 @@ function updateSource(){ show('f-source-other', $('b-source').value === 'Other')
 $('b-source').addEventListener('change', updateSource);
 updateAirport(); updateDate(); updatePatients(); updateSource();
 
+// Long texts: nothing is ever cut without telling. The visitor sees the limit, and how far over it they are.
+var MAX = 3500;
+function paintCounts(){
+  [['b-details', 'n-details'], ['b-more', 'n-more']].forEach(function(p){
+    var n = $(p[0]).value.length, el = $(p[1]), num = function(v){ return v.toLocaleString('en-US'); };
+    el.hidden = p[0] === 'b-more' && n < MAX - 500;
+    el.classList.toggle('over', n > MAX);
+    el.textContent = n > MAX ? num(n - MAX) + ' characters too long. Please keep it under ' + num(MAX) + '.' : n >= MAX - 500 ? num(n) + ' of ' + num(MAX) + ' characters' : 'Up to ' + num(MAX) + ' characters';
+  });
+}
+form.addEventListener('input', paintCounts);
+CA.watchEmail($('b-email'));
+// With the country code, or the team can't write to it: +49 151 23456789 or 0049 151 23456789
+function phoneOk(v){ var d = v.replace(/\D/g, ''); return /^(\+|00)[\d\s()./-]+$/.test(v) && !/^\+0/.test(v) && d.length >= 8 && d.length <= 17; }
+
 function checks(){
   var val = function(id){ var el = $(id); return el && !el.disabled ? el.value.trim() : null; };
   var any = function(name){ return !!form.querySelector('input[name='+name+']:checked'); };
@@ -197,19 +219,20 @@ function checks(){
     ['sect-parts', 'what we should arrange', !custom.checked || any('arrange'), 1],
     ['sect-service', 'the service you need', any('service'), 2],
     ['b-other-text', 'the specialty you need', !$('b-other').checked || !!val('b-other-text'), 2],
-    ['b-details', 'a description of the treatment', !!val('b-details'), 2],
+    ['b-details', $('b-details').value.length > MAX ? 'a shorter description of the treatment' : 'a description of the treatment', !!val('b-details') && $('b-details').value.length <= MAX, 2],
     ['b-first', 'first name', !!val('b-first'), 3],
     ['b-last', 'last name', !!val('b-last'), 3],
-    ['b-email', 'email', /.+@.+\..+/.test(val('b-email') || ''), 3],
-    ['b-phone', 'WhatsApp number', (val('b-phone') || '').replace(/\D/g, '').length >= 7, 3],
+    ['b-email', val('b-email') ? 'a valid email' : 'email', CA.emailOk(val('b-email') || ''), 3],
+    ['b-phone', val('b-phone') ? 'WhatsApp number with country code, such as +49 151 23456789' : 'WhatsApp number', phoneOk(val('b-phone') || ''), 3],
     ['b-country', 'country', !!val('b-country'), 3],
     ['b-airport-list', 'airport', $('f-airport-list').hidden || !!val('b-airport-list'), 3],
     ['b-airport-text', 'airport', $('f-airport-text').hidden || !!val('b-airport-text'), 3],
     ['b-airport-other', 'airport name', $('f-airport-other').hidden || !!val('b-airport-other'), 3],
     ['b-when', 'travel date', !!val('b-when'), 3],
-    ['b-date', 'arrival date', $('f-date').hidden || !!val('b-date'), 3],
+    ['b-date', val('b-date') && val('b-date') < TODAY ? 'an arrival date that is not in the past' : 'arrival date', $('f-date').hidden || (val('b-date') || '') >= TODAY, 3],
     ['b-length', 'length of stay', !!val('b-length'), 3],
-    ['b-patients', 'how many will have treatment', $('f-patients').hidden || !!val('b-patients'), 3]
+    ['b-patients', 'how many will have treatment', $('f-patients').hidden || !!val('b-patients'), 3],
+    ['b-more', 'a shorter text about your travel goals', $('b-more').value.length <= MAX, 3]
   ];
 }
 function paint(){
@@ -341,8 +364,47 @@ function goStep(n){ if (n === step) return; history.pushState({ step: n }, ''); 
 $('bsteps').addEventListener('click', function(e){ var b = e.target.closest('.bstep-btn'); if (b) goStep(Number(b.parentNode.dataset.step)); });
 $('back-btn').addEventListener('click', function(){ goStep(step - 1); });
 window.addEventListener('popstate', function(e){ if (!form.hidden && e.state && e.state.step) openStep(reachable(e.state.step), true); });
+// Remember the form in this browser tab until it is sent, so a refresh loses nothing. Never the description of the
+// treatment or the other specialty: those stay out of the browser's storage. Closing the tab forgets everything.
+var KEEP = 'ca-form', PRIVATE = ['b-details', 'b-other-text', 'b-type'];
+function remember(){
+  if (form.hidden) return;
+  var s = { step: step, fields: {}, ticks: [], teeth: teeth, full: full };
+  form.querySelectorAll('input,select,textarea').forEach(function(el){
+    if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked) s.ticks.push(el.id || el.name + '=' + el.value); }
+    else if (el.id && PRIVATE.indexOf(el.id) < 0 && el.value) s.fields[el.id] = el.value;
+  });
+  try { sessionStorage.setItem(KEEP, JSON.stringify(s)); } catch (e) {}
+}
+function restore(){
+  var s = null;
+  try { s = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (e) {}
+  if (!s) return 0;
+  var set = function(id){ if (s.fields[id] && $(id) && !$(id).value) $(id).value = s.fields[id]; };
+  form.querySelectorAll('input[type=checkbox],input[type=radio]').forEach(function(el){
+    var on = s.ticks.indexOf(el.id || el.name + '=' + el.value) >= 0;
+    if (el.name === 'package') { if (!pkg) el.checked = on; }
+    else if (el === custom) { if (!q.has('customize') && !pkg) el.checked = on; }
+    else if (el.id !== 'b-other') el.checked = on; // its text isn't kept, so neither is the tick
+  });
+  teeth = s.teeth || {}; full = s.full || {};
+  // These decide which other fields there are, so they go first
+  set('b-country'); updateAirport(); set('b-airport-list'); updateOther(); set('b-when'); updateDate();
+  if (s.fields['b-people']) $('b-people').value = s.fields['b-people'];
+  updatePatients(); set('b-source'); updateSource();
+  Object.keys(s.fields).forEach(set);
+  updateCustomize(); paintQty();
+  var first = form.querySelector('.seg-panel input[name=service]:checked');
+  if (first) openSeg = first.closest('.seg-panel').dataset.seg;
+  paintSegs(openSeg);
+  return s.step;
+}
+var kept = restore();
+paintCounts();
+form.addEventListener('input', remember); form.addEventListener('change', remember);
+window.addEventListener('pagehide', remember);
 // A package picked on another page is already step 1 done, unless they came to customize it.
-openStep(!custom.checked && stepDone(1) && pkg ? 2 : 1);
+openStep(kept && !pkg ? reachable(kept) : !custom.checked && stepDone(1) && pkg ? 2 : 1);
 history.replaceState({ step: step }, '');
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
@@ -354,6 +416,7 @@ form.addEventListener('submit', function(e){
   var picked = form.querySelector('input[name=package]:checked');
   var done = function(){
     $('done-pkg').textContent = picked ? picked.value + ' package' : 'trip';
+    try { sessionStorage.removeItem(KEEP); } catch (e) {}
     form.hidden = true; $('done').hidden = false; glideTo(0);
     if (!calm) $('done').animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: PACE, easing: EASE });
     if (window.caTrack) window.caTrack('Booking request sent', { package: picked ? picked.value : 'none', customized: custom.checked ? 'yes' : 'no' });
@@ -374,9 +437,9 @@ form.addEventListener('submit', function(e){
     .then(function(r){ if (!r.ok) throw new Error(); }));
   Promise.all(jobs)
     .then(done)
-    .catch(function(){
+    .catch(function(e){
       btn.disabled = false; btn.textContent = 'Book now';
-      $('errbox').hidden = false; $('errbox').innerHTML = 'Something went wrong sending your request. Please try again, or <a href="https://wa.me/201002110109" target="_blank" rel="noopener">message us on WhatsApp</a> (+20 100 211 0109).';
+      $('errbox').hidden = false; $('errbox').innerHTML = (/too many/i.test(String(e && e.message)) ? 'We can’t take more requests through this form right now. Please try again in an hour, or ' : 'Something went wrong sending your request. Please try again, or ') + '<a href="https://wa.me/201002110109" target="_blank" rel="noopener">message us on WhatsApp</a> (+20 100 211 0109).';
     });
 });
 })();

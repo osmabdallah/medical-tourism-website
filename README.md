@@ -15,6 +15,8 @@ Plain HTML, CSS and JavaScript with no build step. GitHub Pages serves it straig
 | Free 15-minute call | `call.html` (the times come from the staff app: Settings > Free call times) |
 | Book now / Customize | `book.html` (`?package=luxury&customize=1`) |
 
+`404.html` is what visitors see for an address that doesn't exist. Its links start with `/`, because it can show at any address.
+
 `clinics.html` only sends old links to the homepage. The Doctors and clinics page comes back once the first partner clinics have signed.
 
 ## Getting quote requests by email

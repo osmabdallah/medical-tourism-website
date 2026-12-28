@@ -99,7 +99,7 @@ a.cust{display:block;text-decoration:none}
 input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}
 .spec-tabs{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:14px;border-bottom:1px solid #F3DFC8}
 .pill.spec{font-weight:700;border-color:#E85132;color:#C63F1E}
-.pill.spec.on{background:#E85132;border-color:#E85132;color:#FFFFFF}
+.pill.spec.on{background:#C63F1E;border-color:#C63F1E;color:#FFFFFF}
 .cmp-row{display:grid;grid-template-columns:104px 1fr 56px;gap:14px;align-items:center}
 .cmp-track{height:18px;background:#F6E6D4;border-radius:999px;overflow:hidden}
 .cmp-val{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
@@ -109,7 +109,7 @@ input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}
 .choice-card:focus{outline:none}
 .seg-tabs{display:flex;flex-wrap:wrap;gap:8px}
 .pill.seg{display:inline-flex;align-items:center;gap:8px}
-.seg-n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#E85132;color:#FFFFFF;font-size:12px;font-weight:700}
+.seg-n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#C63F1E;color:#FFFFFF;font-size:12px;font-weight:700}
 .pill.seg.on .seg-n{background:#FFFFFF;color:#2A1A14}
 .bsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr)}
 .bstep{position:relative;display:flex;justify-content:center}
@@ -158,3 +158,6 @@ input[readonly]{background:#F7F1EB;color:#6B4A3E;cursor:default}
 .slots.bad .pill{border-color:#E8A08C}
 header .btn,header .navlink{white-space:nowrap}
 @media (max-width:480px){header .btn{padding:0 14px;font-size:15px}header div:has(>[data-account-link]){gap:10px!important}}
+.hint{font-size:14px;color:#6B4A3E}
+.hint.over{color:#8E2C13;font-weight:600}
+.fix{background:none;border:0;padding:4px 0;font:600 14px/1.4 'Figtree','Figtree Fallback',system-ui,sans-serif;color:#B43A1B;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
