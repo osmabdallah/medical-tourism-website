@@ -6,7 +6,6 @@
 var $ = function(id){ return document.getElementById(id); };
 var form = $('call-form'), CA = window.CA || {}, tried = false;
 var days = [], openDay = null, picked = null; // days: the bookable ones, [{ key, times: [ISO, ...] }]
-var month = null; // first day of the month the calendar shows
 var WHATSAPP = '<a href="https://wa.me/201002110109" target="_blank" rel="noopener">message us on WhatsApp</a> (+20 100 211 0109)';
 // Take the secret out of the address bar, so it isn't copied or counted by accident. A refresh still finds it.
 var token = (location.hash.match(/^#change=([0-9a-f-]{36})$/i) || [])[1] || '';
@@ -26,7 +25,6 @@ function when(iso){ return fmt(iso, { weekday: 'long', day: 'numeric', month: 'l
 function clock(iso){ return fmt(iso, { hour: '2-digit', minute: '2-digit' }); }
 
 function findDay(key){ return days.filter(function(d){ return d.key === key; })[0]; }
-function monthOf(d){ d = new Date(d); return new Date(d.getFullYear(), d.getMonth(), 1); }
 function paintSlots(){
   var day = findDay(openDay);
   $('c-datebox').hidden = !days.length;
@@ -36,26 +34,52 @@ function paintSlots(){
     return '<button type="button" class="pill' + (t === picked ? ' on' : '') + '" data-time="' + t + '" aria-pressed="' + (t === picked) + '">' + clock(t) + '</button>';
   }).join('') : '';
 }
-// One month, Monday first. Only days with free times can be clicked.
+// Only the weeks that have free times, Monday first, so the calendar stays small. Only days with free times can be clicked.
 function paintCal(){
-  var y = month.getFullYear(), m = month.getMonth(), blanks = (month.getDay() + 6) % 7, last = new Date(y, m + 1, 0).getDate();
-  var nav = function(step, label, arrow, on){ return '<button type="button" class="cal-nav" data-step="' + step + '" aria-label="' + label + '"' + (on ? '' : ' disabled') + '>' + arrow + '</button>'; };
-  var html = '<div class="cal-top">' + nav(-1, 'Previous month', '‹', month > monthOf(days[0].times[0])) +
-    '<b aria-live="polite">' + month.toLocaleString('en-GB', { month: 'long', year: 'numeric' }) + '</b>' +
-    nav(1, 'Next month', '›', month < monthOf(days[days.length - 1].times[0])) + '</div><div class="cal-grid">' +
+  var first = new Date(days[0].times[0]), last = new Date(days[days.length - 1].times[0]);
+  var name = function(d){ return d.toLocaleString('en-GB', { month: 'long' }); }, short = function(d){ return d.toLocaleString('en-GB', { month: 'short' }); };
+  var html = '<b class="cal-top">' + name(first) + (name(first) === name(last) ? '' : ' – ' + name(last)) + '</b><div class="cal-grid">' +
     ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(function(d){ return '<span class="cal-wd" aria-hidden="true">' + d + '</span>'; }).join('');
-  for (var i = 0; i < blanks; i++) html += '<span></span>';
-  for (var n = 1; n <= last; n++) {
-    var date = new Date(y, m, n), key = date.toDateString(), on = key === openDay;
+  var date = new Date(first.getFullYear(), first.getMonth(), first.getDate() - (first.getDay() + 6) % 7);
+  for (var n = 0; date <= last || n % 7; n++) {
+    var key = date.toDateString(), on = key === openDay;
     html += '<button type="button" class="cal-day' + (on ? ' on' : '') + '" data-day="' + key + '" aria-pressed="' + on + '" aria-label="' +
-      fmt(date, { weekday: 'long', day: 'numeric', month: 'long' }) + '"' + (findDay(key) ? '' : ' disabled') + '>' + n + '</button>';
+      fmt(date, { weekday: 'long', day: 'numeric', month: 'long' }) + '"' + (findDay(key) ? '' : ' disabled') + '>' + date.getDate() + (date.getDate() === 1 ? '<small>' + short(date) + '</small>' : '') + '</button>';
+    date = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
   }
   $('c-cal').innerHTML = html + '</div>';
 }
+function calOpen(){ return $('c-date').getAttribute('aria-expanded') === 'true'; }
+// The calendar floats over the page and never scrolls it: below the date field if it fits there, else above it,
+// else (very small screens) wherever all of it is visible
+function placeCal(){
+  var cal = $('c-cal'), box = $('c-date').getBoundingClientRect(), h = cal.offsetHeight, gap = 8, top = box.height + gap;
+  if (box.bottom + gap + h > window.innerHeight) top = box.top - gap - h >= 0 ? -gap - h : Math.max(gap, window.innerHeight - gap - h) - box.top;
+  cal.style.top = top + 'px';
+  cal.classList.toggle('up', top < 0);
+}
 function showCal(on){
-  if (on) { month = monthOf((findDay(openDay) || days[0]).times[0]); paintCal(); }
-  $('c-cal').hidden = !on; $('c-date').setAttribute('aria-expanded', on);
-  if (on) $('c-cal').scrollIntoView({ block: 'nearest' }); // on a small screen it would open below the edge
+  var cal = $('c-cal');
+  if (on === calOpen()) return;
+  $('c-date').setAttribute('aria-expanded', on);
+  if (on) {
+    paintCal();
+    cal.hidden = false; placeCal(); // placed before it fades in
+    cal.offsetWidth; cal.classList.add('open');
+  } else {
+    cal.classList.remove('open');
+    setTimeout(function(){ if (!calOpen()) cal.hidden = true; }, 180);
+  }
+}
+window.addEventListener('resize', function(){ if (calOpen()) placeCal(); });
+// Days have different numbers of times, so let the page below glide to its new place
+function glide(change){
+  var box = $('c-times-box'), from = box.offsetHeight;
+  change();
+  var to = box.scrollHeight;
+  if (from === to || !box.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  box.style.overflow = 'hidden';
+  box.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 260, easing: 'ease' }).onfinish = function(){ box.style.overflow = ''; };
 }
 function loadSlots(){
   picked = null; showCal(false);
@@ -81,21 +105,15 @@ function loadSlots(){
     $('c-note').innerHTML = 'We couldn\'t load the free times. Please try again in a moment, or ' + WHATSAPP + '.';
   });
 }
-$('c-date').addEventListener('click', function(){ showCal($('c-cal').hidden); });
+$('c-date').addEventListener('click', function(){ this.focus({ preventScroll: true }); showCal(!calOpen()); });
 $('c-cal').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
-  e.stopPropagation(); // the calendar is drawn again below, so the click must not count as outside it
-  if (b.dataset.step) {
-    month = new Date(month.getFullYear(), month.getMonth() + Number(b.dataset.step), 1); paintCal();
-    ($('c-cal').querySelector('[data-step="' + b.dataset.step + '"]:not(:disabled)') || $('c-cal').querySelector('.cal-day:not(:disabled)') || $('c-date')).focus({ preventScroll: true });
-    return;
-  }
   if (openDay !== b.dataset.day) picked = null;
-  openDay = b.dataset.day; showCal(false); paintSlots(); $('c-date').focus({ preventScroll: true });
+  openDay = b.dataset.day; showCal(false); glide(paintSlots); $('c-date').focus({ preventScroll: true });
   if (tried) check();
 });
 document.addEventListener('click', function(e){ if (!$('c-datebox').contains(e.target)) showCal(false); });
-$('c-datebox').addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('c-cal').hidden) { showCal(false); $('c-date').focus(); } });
+$('c-datebox').addEventListener('keydown', function(e){ if (e.key === 'Escape' && calOpen()) { showCal(false); $('c-date').focus({ preventScroll: true }); } });
 $('c-times').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
   picked = b.dataset.time; paintSlots();
