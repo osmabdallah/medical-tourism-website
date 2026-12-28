@@ -1,25 +1,31 @@
-// Homepage opening. The picture turns orange, the About us parts appear one by one on a screen that stays
-// in place, and the orange turns white for the prices. All moments below are in screen heights scrolled.
+// Homepage opening. The picture turns orange, two About us scenes play on a screen that stays in place, and
+// the orange turns white while the prices come up. All moments below are in screen heights scrolled.
 (function(){
 var story = document.querySelector('.story');
 if (!story) return;
-var hero = story.querySelector('.hero'), about = story.querySelector('.about');
-var open = about.querySelector('[data-words]'), steps = [].slice.call(about.querySelectorAll('[data-step]'));
+var hero = story.querySelector('.hero'), about = story.querySelector('.about'), prices = story.querySelector('.prices');
+var title = about.querySelector('[data-words]'), steps = [].slice.call(about.querySelectorAll('[data-step]'));
+var scenes = [].slice.call(about.querySelectorAll('.scene')), map = about.querySelector('.map');
 var calm = matchMedia('(prefers-reduced-motion: reduce)');
-var STEP = .2, ALL_IN = 2.8, OUT = 3.05;
+// Each picture: when it starts to arrive and how long it takes.
+var pics = [['.tooth', .6, .42], ['.plane', 1.66, .36], ['.car', 1.84, .36], ['.hotel', 2.04, .3], ['.doctor', 2.2, .36]].map(function(p){
+  return { el: about.querySelector(p[0]), at: p[1], len: p[2] };
+});
 
-open.innerHTML = open.textContent.trim().split(/\s+/).map(function(w){ return '<span class="w">' + w + '</span>'; }).join(' ');
-var words = open.children;
+title.innerHTML = title.textContent.trim().split(/\s+/).map(function(w){ return '<span class="w">' + w + '</span>'; }).join(' ');
+var words = title.children;
 
 function clamp(v){ return Math.max(0, Math.min(1, v)); }
 function ease(v){ v = clamp(v); return v * v * (3 - 2 * v); }
+function pop(v){ v = clamp(v) - 1; return 1 + 2.4 * v * v * v + 1.4 * v * v; } // lands with a small bounce
 function set(el, name, v){ el.style.setProperty(name, v.toFixed(4)); }
 
-// The pinned screen is used only when everything fits on it; otherwise the section scrolls as usual.
+// The pinned screen is used only when both scenes fit on it; otherwise they scroll as usual.
 var moving = false;
 function measure(){
-  story.classList.add('motion');
-  moving = !calm.matches && about.scrollHeight <= about.offsetHeight + 1;
+  story.classList.add('motion', 'measure');
+  moving = !calm.matches && scenes.every(function(s){ return s.scrollHeight <= about.offsetHeight + 1; });
+  story.classList.remove('measure');
   story.classList.toggle('motion', moving);
   draw();
 }
@@ -30,25 +36,37 @@ function draw(){
   set(story, '--text', 1 - clamp((y - .1) / .35));
   if (!moving) return;
   set(story, '--first', clamp((y - .5) / .15));
-  for (var i = 0; i < words.length; i++) set(words[i], '--on', clamp((y - .58) / .4 * words.length - i));
-  steps.forEach(function(el){ set(el, '--s', ease((y - el.dataset.step) / STEP)); });
-  set(story, '--all', 1 - clamp((y - OUT) / .3));
-  set(story, '--white', ease((y - OUT - .05) / .42));
+  for (var i = 0; i < words.length; i++) set(words[i], '--on', clamp((y - .56) / .38 * words.length - i));
+  steps.forEach(function(el){ set(el, '--s', ease((y - el.dataset.step) / .2)); });
+  pics.forEach(function(p){
+    var v = (y - p.at) / p.len;
+    set(p.el, '--k', pop(v));
+    set(p.el, '--c', ease((v - .7) / .4));
+  });
+  set(story, '--one', 1 - ease((y - 1.6) / .24));
+  set(story, '--t', ease((y - 1.72) / .16));
+  set(story, '--line', clamp((y - 1.8) / .75));
+  set(story, '--n', ease((y - 2.5) / .22));
+  map.classList.toggle('on', y > 2.42);
+  // The colour follows the price comparison as it rises, so there is always something on the screen.
+  var top = prices.getBoundingClientRect().top / unit;
+  set(story, '--ink', clamp((.93 - top) / .15));
+  set(story, '--white', ease((.9 - top) / .5));
 }
 var waiting = false;
 function ask(){ if (!waiting) { waiting = true; requestAnimationFrame(function(){ waiting = false; draw(); }); } }
 
-// "About us" in the footer goes to the moment when everything is on the screen.
+// "About us" in the footer goes to the start of the story, or to the plain section when nothing moves.
 function toAbout(e){
   if (!moving) return;
   if (e) e.preventDefault();
-  scrollTo(0, story.getBoundingClientRect().top + scrollY + hero.offsetHeight * ALL_IN);
+  scrollTo(0, story.getBoundingClientRect().top + scrollY + hero.offsetHeight * 1.4);
 }
 document.querySelectorAll('a[href="#about"]').forEach(function(a){ a.addEventListener('click', toAbout); });
 
 addEventListener('scroll', ask, { passive: true });
 addEventListener('resize', measure);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+addEventListener('load', function(){ measure(); if (location.hash === '#about') toAbout(); });
 measure();
-if (location.hash === '#about') addEventListener('load', function(){ toAbout(); });
 })();
