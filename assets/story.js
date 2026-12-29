@@ -5,11 +5,11 @@ var story = document.querySelector('.story');
 if (!story) return;
 if (story.classList.contains('page')) { page(); return; }
 var hero = story.querySelector('.hero'), about = story.querySelector('.about'), prices = story.querySelector('.prices'), track = story.querySelector('.prices-track');
-var title = about.querySelector('[data-words]'), steps = [].slice.call(about.querySelectorAll('[data-step]'));
+var title = about.querySelector('[data-words]');
 var scenes = [].slice.call(about.querySelectorAll('.scene')), map = about.querySelector('.map');
 var calm = matchMedia('(prefers-reduced-motion: reduce)');
 // Each picture: when it starts to arrive and how long it takes.
-var pics = [['.mascot', .6, .42], ['.plane', 1.66, .36], ['.car', 1.84, .36], ['.hotel', 2.04, .3], ['.doctor', 2.2, .36]].map(function(p){
+var pics = [['.mascot', .6, .42], ['.plane', 1.8, .36], ['.car', 1.98, .36], ['.hotel', 2.18, .3], ['.doctor', 2.34, .36]].map(function(p){
   return { el: about.querySelector(p[0]), at: p[1], len: p[2] };
 });
 
@@ -44,17 +44,17 @@ function draw(){
   if (!moving) return;
   set(story, '--first', clamp((y - .5) / .15));
   for (var i = 0; i < words.length; i++) set(words[i], '--on', clamp((y - .56) / .38 * words.length - i));
-  steps.forEach(function(el){ set(el, '--s', ease((y - el.dataset.step) / .2)); });
+  // The Egypt map and its text follow the headline in the first scene.
+  set(story, '--n', ease((y - 1.02) / .22));
+  map.classList.toggle('on', y > .96);
   pics.forEach(function(p){
     var v = (y - p.at) / p.len;
     set(p.el, '--k', pop(v));
     set(p.el, '--c', ease((v - .7) / .4));
   });
-  set(story, '--one', 1 - ease((y - 1.6) / .24));
-  set(story, '--t', ease((y - 1.72) / .16));
-  set(story, '--line', clamp((y - 1.8) / .75));
-  set(story, '--n', ease((y - 2.5) / .22));
-  map.classList.toggle('on', y > 2.42);
+  set(story, '--one', 1 - ease((y - 1.74) / .24));
+  set(story, '--t', ease((y - 1.86) / .16));
+  set(story, '--line', clamp((y - 1.94) / .75));
   // The prices settle into place once, when you come from above. After that you can scroll on or back freely.
   var from = track.getBoundingClientRect().top;
   if (from <= 1) document.documentElement.classList.remove('snap');
