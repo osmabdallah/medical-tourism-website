@@ -29,6 +29,13 @@ html:has(.page){scroll-padding-top:calc(var(--pin) + 16px)}
 .hero-tag{font:700 14px 'Figtree','Figtree Fallback',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6E1F0D}
 .hero h1{font-size:clamp(34px,min(4.3vw,7.6vh),62px);line-height:1.06;letter-spacing:-.03em;font-weight:800}
 .hero-sub{font-size:20px;font-weight:500;text-wrap:balance}
+/* Homepage: the tagline is the headline, the rest steps down in size */
+.story:not(.page) .hero-text{max-width:1240px}
+.hero h1 .ln{display:block}
+.hero h1 .ln span{white-space:nowrap}
+.story:not(.page) .hero h1{font-size:clamp(42px,min(6.1vw,11.4vh),92px);line-height:1.02;letter-spacing:-.035em;color:#000000}
+.hero-lead{font:700 clamp(20px,min(2vw,3.8vh),29px)/1.25 'Plus Jakarta Sans','Jakarta Fallback',system-ui,sans-serif;letter-spacing:-.015em;max-width:26em;text-wrap:balance;color:#1C100B}
+.story:not(.page) .hero-sub{font-size:18px;color:#1C100B}
 .hero-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:6px}
 .hero-btns .btn{min-height:56px;font-size:17px}
 .hero-btns .btn.cream{background:#FFFFFF;color:#2A1A14}
@@ -262,6 +269,9 @@ html{background:#FFFBF6}
 .hero-text{padding:18px 20px 32px;gap:14px}
 .hero-tag{font-size:12px;letter-spacing:.07em}
 .hero-sub{font-size:17px;line-height:1.45}
+.story:not(.page) .hero-sub{font-size:16px}
+.hero-lead{font-size:20px}
+.story:not(.page) .hero h1{font-size:clamp(30px,11.2vw,64px)}
 .hero-btns{gap:10px}
 .hero-btns .btn{min-height:52px;font-size:16px;padding:0 20px}
 .scene{padding:20px}
