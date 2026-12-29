@@ -259,7 +259,7 @@ function payload(){
   var heard = val('b-source') === 'Other' ? 'Other: ' + val('b-source-other') : val('b-source');
   return {
     request_type: $('b-type').value, arrange: all('arrange'), services: all('service'),
-    other_specialty: $('b-other').checked ? val('b-other-text') : '', details: (val('b-details') + (toothTicked().length ? '\n\nHow many per person: ' + toothTicked().map(function(v){ return v + ' ' + toothCount(v) + (full[v] ? ' (full mouth)' : ''); }).join(', ') : '').trim(),
+    other_specialty: $('b-other').checked ? val('b-other-text') : '', details: (val('b-details') + (toothTicked().length ? '\n\nHow many per person: ' + toothTicked().map(function(v){ return v + ' ' + toothCount(v) + (full[v] ? ' (full mouth)' : ''); }).join(', ') : '')).trim(),
     package: picked ? picked.value : '', more_details: val('b-more'),
     name: val('b-first') + ' ' + val('b-last'), first_name: val('b-first'), last_name: val('b-last'),
     email: val('b-email'), phone: val('b-phone'), country: val('b-country'), airport: airport,
