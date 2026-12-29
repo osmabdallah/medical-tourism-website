@@ -10,3 +10,13 @@ addEventListener('scroll', paint, { passive: true });
 addEventListener('pageshow', paint);
 paint();
 })();
+// On the other pages, fetch the homepage picture quietly once everything else is done, so going home shows it at once.
+if (document.documentElement.classList.contains('tint')) addEventListener('load', function(){
+  if (navigator.connection && navigator.connection.saveData) return;
+  setTimeout(function(){
+    var img = new Image();
+    if (matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)').matches) { img.src = 'assets/hero-oasis-phone.webp'; return; }
+    img.sizes = 'max(100vw, 178vh)';
+    img.srcset = 'assets/hero-oasis-1600.webp 1600w, assets/hero-oasis.webp 2560w';
+  }, 1200);
+});

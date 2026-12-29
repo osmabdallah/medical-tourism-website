@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Figtree:wght@400;500;600&display=swap">
 <link rel="icon" href="assets/icon-v5.svg" type="image/svg+xml"><link rel="icon" href="assets/icon-v5-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="assets/apple-touch-icon-v3.png">
-<link rel="preload" as="script" href="assets/story.js?v=20261229f"><link rel="stylesheet" href="assets/style.css?v=20261229f"><link rel="stylesheet" href="assets/story.css?v=20261229f">
+<link rel="preload" as="script" href="assets/story.js?v=20261229g"><link rel="stylesheet" href="assets/style.css?v=20261229g"><link rel="stylesheet" href="assets/story.css?v=20261229g">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -127,6 +127,11 @@
 }
 </script>
 <script type="speculationrules">{"prefetch":[{"urls":["./","packages.html","price-comparison.html","how-it-works.html"],"eagerness":"moderate"}]}</script>
+<style>
+/* A tiny blurred copy of the picture, inside the page itself, so its colours are there from the first moment */
+.story-bg::before{background-image:url(data:image/webp;base64,UklGRhwBAABXRUJQVlA4IBABAACwBwCdASpAACQAPt1oq1EopaOqoqxZUBuJQBeifIjEL/Yg+4Q7yt57pUq7oWcvZUTPRjvigTMP9n8faekpGbCCNuMd2tYwAP7nab951/OlUM/ET6dXJrEO+Z1iCIKjZEqwBk/lho1ztv3gaJIUK2xQwG89hEiTrXC1MedRLHrfEZoB4jMPHzrcNLfZlHYzayE0mIDwoYAatvUmTggd+9sbpAH55aC470rsrNQIpPxPvLuLPVaGm/3kyHACyTiEwQG9kvx9KvtZbqlzHeK6eR8baUYlqCnxW/DwqiAPyphhqbuTbCWVPb5CuRTPw35pSEwU1sPIKYMtfTDymHF7WCz2s4WxzFN1EG8HxSRFwHOUAA==)}
+@media (max-width:760px),(max-aspect-ratio:4/5){.story-bg::before{background-image:url(data:image/webp;base64,UklGRg4CAABXRUJQVlA4IAICAABQDQCdASpAAIcAPt1orFGopakrJzIKSWAbiUAZN5aiNhHNtbHqn/KPq0BvfO0UJtVMA4Adss6G+aj3s5Lndd4r01WIcGkPTih6KHj3xS4U9nhxct2lNmoNbwSa5Ul6PK/AAte7JjwaT/ZjhkswQVePVl4AAMmDtMqwcS5dHE8/BnAqJD7fxAL8LhQ39FRCqXWVHSuvqhaaQMTmlmwfsa++x48VlhWkCOLnBuPx2+6ou4FbVfnnS+ZZPBrkEiYBmt9JPK6gfqp1GYpz+XgJK1aYzsm8IdknuOcwJdiY9i52mCWBp0RPR3Y5NZOpWoSz9M3tm4ZqqM7anYDqK5Hxm1mGtlMXUiutQXoefhjSA0kS2Ue05eqzebCWz8kgQ85NG32uDrWSg4aFSqZZ2ye5j8+leUn5fMkFrN/IpeGPdrs+CTgGyAHHceu20QjqlcrWHmdm+KpZePYSB4NwXEjy8lZ4MRYLokqygRdHWFBMgTCmElQZJOwTEDSqapgPH43swQoOUYJqe/gUMnv9v2wVf217jA0by538NzsvXPJDpu9UaZJnGtMVcFL8gPiMozB1YAHCIPl4bIeSfU65W4qNBQGVNEmoy1Ax/o3SK1dXRSFqYqQb0wQlQeN2grrMjthIInvyc9xFu15xakxTPqj/QhU9/GKO57NjI6Lp4f23hzgseAAA)}}
+</style>
 </head>
 <body>
 <div style="font-family: 'Figtree', 'Figtree Fallback', system-ui, sans-serif; color: #2A1A14; background: #FFFBF6; font-size: 17px; line-height: 1.55; min-width: 0">
@@ -144,6 +149,14 @@
 <source media="(max-width: 760px), (max-aspect-ratio: 4/5)" srcset="assets/hero-oasis-phone.webp" type="image/webp">
 <img src="assets/hero-oasis.webp" srcset="assets/hero-oasis-1600.webp 1600w, assets/hero-oasis.webp 2560w" sizes="max(100vw, 178vh)" width="2560" height="1440" alt="" fetchpriority="high">
 </picture>
+<script>
+// Show the picture only once all of it is there; until then the blurred copy stands in for it.
+(function(img){
+  if (img.complete) return;
+  img.classList.add('wait');
+  img.onload = img.onerror = function(){ img.classList.remove('wait'); };
+})(document.querySelector('.story-bg img'));
+</script>
 <div class="story-veil"></div>
 </div>
 <div class="story-in">
@@ -199,7 +212,7 @@
 <div class="cmp">
 <div class="cmp-head">
 <h2><span id="cmp-question"></span></h2>
-<p>We couldn't believe it either, but we've done the research so you don't have to!</p>
+<p>We couldn't believe it either, so we've done the research so you don't have to!</p>
 </div>
 <div class="cmp-pick">
 <div role="group" aria-label="Choose a specialty" class="spec-tabs" id="spec-buttons"></div>
@@ -235,11 +248,11 @@
 </div>
 </footer>
 </div>
-<script src="assets/story.js?v=20261229f"></script>
-<script src="assets/home.js?v=20261229f"></script>
-<script src="assets/bar.js?v=20261229f"></script>
-<script src="assets/config.js?v=20261229f"></script>
-<script src="assets/ca.js?v=20261229f"></script>
-<script src="assets/analytics.js?v=20261229f"></script>
+<script src="assets/story.js?v=20261229g"></script>
+<script src="assets/home.js?v=20261229g"></script>
+<script src="assets/bar.js?v=20261229g"></script>
+<script src="assets/config.js?v=20261229g"></script>
+<script src="assets/ca.js?v=20261229g"></script>
+<script src="assets/analytics.js?v=20261229g"></script>
 </body>
 </html>
