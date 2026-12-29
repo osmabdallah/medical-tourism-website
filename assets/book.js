@@ -134,6 +134,7 @@ function fillFullName(name){
   fillName(words[0], words.slice(1).join(' '));
 }
 
+var shownAt = performance.now(); // the page appears right after this script has run
 // Logged in: say the request is saved to the account and fill in name/email. Guest: offer to log in.
 if (window.CA && CA.login) CA.ready.then(function(db){
   if (!db) return;
@@ -166,22 +167,28 @@ if (window.CA && CA.login) CA.ready.then(function(db){
       // Ask every time a booking is started: log in, or carry on as a guest
       var box = document.createElement('div');
       box.className = 'choice-overlay';
-      box.innerHTML = '<div class="choice-card" role="dialog" aria-modal="true" aria-labelledby="choice-title" tabindex="-1">' +
-        '<h2 id="choice-title">How would you like to continue?</h2>' +
-        '<p>Log in to follow your request, see your appointments and your trip plan in one place. Or carry on without an account.</p>' +
+      box.innerHTML = '<div class="choice-card" role="dialog" aria-modal="true" aria-label="Log in or continue as a guest" tabindex="-1">' +
+        '<p>Log in to follow your request, see your appointments and your trip plan in one place.</p>' +
         '<a class="btn" href="' + back + '">Log in</a>' +
         '<a class="btn light" href="' + back + '&tab=signup">Create an account</a>' +
         '<button type="button" class="choice-guest">Continue as guest</button></div>';
-      document.body.appendChild(box);
-      // While it is open, the page behind it can't be reached with the keyboard. Escape carries on as a guest.
-      var behind = [].filter.call(document.body.children, function(el){ return el !== box && !el.inert; });
-      behind.forEach(function(el){ el.inert = true; });
-      var esc = function(e){ if (e.key === 'Escape') guest(); };
-      var guest = function(){ box.remove(); behind.forEach(function(el){ el.inert = false; }); document.removeEventListener('keydown', esc); form.querySelector('.bpanel:not([hidden]) h2').focus({ preventScroll: true }); };
-      document.addEventListener('keydown', esc);
+      // The window stays until one of its options is chosen; the page behind it can't be used meanwhile
+      var behind = [].slice.call(document.body.children).filter(function(el){ return el.tagName === 'DIV'; });
+      var guest = function(){
+        behind.forEach(function(el){ el.inert = false; });
+        box.classList.add('bye');
+        setTimeout(function(){ box.remove(); }, 300);
+      };
       box.querySelector('.choice-guest').addEventListener('click', guest);
-      // Focus the window itself, not a button, so no button opens with a focus ring around it
-      box.querySelector('.choice-card').focus();
+      // The booking page comes first; the window follows gently, and never while someone is typing
+      var open = function(){
+        if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !/^(radio|checkbox)$/.test(document.activeElement.type)) { setTimeout(open, 1000); return; }
+        document.body.appendChild(box);
+        behind.forEach(function(el){ el.inert = true; });
+        // Focus the window itself, not a button, so no button opens with a focus ring around it
+        box.querySelector('.choice-card').focus({ preventScroll: true });
+      };
+      setTimeout(open, Math.max(100, 600 - (performance.now() - shownAt)));
     }
   });
 });
@@ -269,30 +276,30 @@ function payload(){
   };
 }
 
-// Price range at the bottom of step 3: add everything up, then show the total minus and plus the spread.
-// Amounts are in assets/prices.js. Returns null while something required is missing, and also when a ticked
-// treatment has no price yet, because the range would look far too low without it.
+// Price range at the bottom of step 3, for the treatments only: add them up, then show the total minus and plus the
+// spread, and how much less that is than the average elsewhere. Amounts are in assets/prices.js. Returns null while
+// something required is missing, and also when a ticked treatment has no price yet, because the range would look far
+// too low without it. A ticked treatment without a comparison leaves out only the "cheaper" line.
 function estimate(){
   var P = window.CAREABROAD_PRICES;
   if (!P || !stepDone(1) || !stepDone(2) || !stepDone(3)) return null;
-  var tier = form.querySelector('input[name=package]:checked').value, country = $('b-country').value;
-  var nights = P.nights[$('b-length').value], people = Number($('b-people').value);
-  var patients = people > 1 ? Number($('b-patients').value) : 1, sum = 0, unpriced = false, parts = [], care = false;
   var wants = function(v){ return !custom.checked || !!form.querySelector('input[name=arrange][value="' + v + '"]:checked'); };
-  if (wants('Flights') && country !== 'Egypt') { sum += people * P.flights[P.near.indexOf(country) >= 0 ? 'near' : 'far'][tier]; parts.push('flights'); }
-  if (wants('Hotel')) { sum += Math.ceil(people / 2) * nights * P.hotel[tier]; parts.push('hotel stay'); }
-  if (wants('Airport pickup and drop-off')) { sum += 2 * Math.ceil(people / 3) * P.ride[tier]; parts.push('airport pickup and drop-off'); }
-  if (wants('Tours and activities')) { sum += people * P.tours[tier] * (nights > 3 ? 2 : 1); parts.push('tours and activities'); }
-  if (wants('Treatment')) form.querySelectorAll('input[name=service]:checked').forEach(function(i){
-    var cost = P.treatments[i.value];
-    if (cost === undefined) { unpriced = true; return; }
-    sum += patients * cost * (P.perTooth.indexOf(i.value) >= 0 ? toothCount(i.value) : 1); care = true;
+  if (!wants('Treatment')) return null;
+  var patients = Number($('b-people').value) > 1 ? Number($('b-patients').value) : 1, picked = form.querySelectorAll('input[name=service]:checked');
+  var sum = 0, elsewhere = 0, unpriced = false, compared = true;
+  picked.forEach(function(i){
+    var n = patients * (P.perTooth.indexOf(i.value) >= 0 ? toothCount(i.value) : 1);
+    if (P.treatments[i.value] === undefined) { unpriced = true; return; }
+    sum += n * P.treatments[i.value];
+    if (P.elsewhere[i.value] === undefined) compared = false; else elsewhere += n * P.elsewhere[i.value];
   });
-  if (care) parts.push('all treatments');
-  var covers = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
-  return unpriced || !sum ? null : {
-    low: sum * (1 - P.spread), high: sum * (1 + P.spread),
-    covers: 'Estimated price for your ' + covers + '. Your quote will have the exact price.'
+  if (unpriced || !sum) return null;
+  var less = compared ? Math.round((1 - sum / elsewhere) * 100) : 0;
+  var trip = ['Flights', 'Hotel', 'Airport pickup and drop-off', 'Tours and activities'].some(wants);
+  return {
+    low: sum * (1 - P.spread), high: sum * (1 + P.spread), less: less > 0 ? less : 0,
+    covers: 'Estimated price for your treatment' + (picked.length > 1 ? 's' : '') + ' only' + (patients > 1 ? ', for ' + patients + ' people' : '') + '. ' +
+      (trip ? 'The rest of your trip and the exact price come with your quote.' : 'Your quote will have the exact price.')
   };
 }
 // Per-tooth treatments: once ticked, ask how many. Kept when a treatment is unticked and ticked again.
@@ -324,8 +331,12 @@ $('qty').addEventListener('click', function(e){
 });
 
 function paintRange(){
-  var e = estimate(), usd = function(v){ return '$' + (Math.round(v / 10) * 10).toLocaleString('en-US'); };
-  if (e) { $('range-sum').textContent = usd(e.low) + ' to ' + usd(e.high); $('range-for').textContent = e.covers; }
+  var e = estimate(), usd = function(v){ var to = v < 100 ? 5 : 10; return '$' + (Math.round(v / to) * to).toLocaleString('en-US'); };
+  if (e) {
+    $('range-sum').textContent = usd(e.low) + ' to ' + usd(e.high); $('range-for').textContent = e.covers;
+    $('range-less').textContent = "That's " + e.less + "%* cheaper than what you'd pay elsewhere";
+    $('range-less').hidden = $('range-foot').hidden = !e.less;
+  }
   if ($('range').hidden === !e) return;
   var flip = function(){ $('range').hidden = !e; };
   if (step === LAST) grow($('range-slot'), flip); else flip();

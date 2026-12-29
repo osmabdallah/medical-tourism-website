@@ -12,14 +12,33 @@
 <meta property="og:title" content="Book your trip | CareAbroad | Better care. Lower price. A holiday on top.">
 <meta property="og:description" content="Tell us the treatment you want and when you would like to travel. We send you a personal quote within 24 hours, with clinic, hotel and airport transfers.">
 <meta property="og:url" content="https://care-abroad.com/book.html">
-<meta property="og:image" content="https://care-abroad.com/assets/social-preview.png">
+<meta property="og:image" content="https://care-abroad.com/assets/social-preview-2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="CareAbroad logo with the words: World class treatments and a relaxing holiday for a fraction of the price">
+<meta property="og:image:alt" content="CareAbroad logo over an oasis with pyramids at sunset, with the words: Better care. Lower price. A holiday on top.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Figtree:wght@400;500;600&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/jakarta.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="assets/fonts/figtree.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-italic.woff2" crossorigin>
 <link rel="icon" href="assets/icon-v5.svg" type="image/svg+xml"><link rel="icon" href="assets/icon-v5-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="assets/apple-touch-icon-v3.png">
-<link rel="stylesheet" href="assets/style.css?v=20261229w"><link rel="stylesheet" href="assets/story.css?v=20261229w">
+<link rel="stylesheet" href="assets/style.css?v=20261229x"><link rel="stylesheet" href="assets/story.css?v=20261229x">
+<link rel="expect" href="#ready" blocking="render">
+<script>
+// Until the lettering is here (at most 1.5 seconds), keep the page's text out of sight, so nothing moves once it shows.
+(function(root, fonts){
+  if (!fonts || !fonts.load) return;
+  var need = ['700 20px "Plus Jakarta Sans"', '500 16px "Figtree"'];
+  if (need.every(function(f){ return fonts.check(f); })) return;
+  root.classList.add('hold');
+  function show(){
+    if (!root.classList.contains('hold')) return;
+    root.classList.remove('hold');
+    // Fade in only if the page was already on the screen without its text
+    if (window.performance && performance.getEntriesByType('paint').length) root.classList.add('shown');
+  }
+  Promise.all(need.map(function(f){ return fonts.load(f); })).then(show, show);
+  setTimeout(show, 1500);
+})(document.documentElement, document.fonts);
+</script>
+<script type="speculationrules">{"prefetch":[{"urls":["./","packages.html","price-comparison.html","how-it-works.html","book.html","call.html","login.html"],"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <div style="font-family: 'Figtree', 'Figtree Fallback', system-ui, sans-serif; color: #2A1A14; background: #FFFBF6; font-size: 16px; line-height: 1.55; min-width: 0">
@@ -32,7 +51,7 @@
 <span>Care<i>Abroad</i></span>
 </a>
 <nav aria-label="Main"><a class="navlink" href="packages.html">Packages</a><a class="navlink" href="price-comparison.html">Price comparison</a><a class="navlink" href="how-it-works.html">How it works</a></nav>
-<div class="hero-acts"><a class="navlink" href="login.html" data-account-link hidden>Log in</a><a class="btn ghost" href="call.html">Free 15-min call</a><a class="btn" href="book.html">Book now</a></div>
+<div class="hero-acts"><a class="navlink" href="login.html" data-account-link>Log in</a><a class="btn ghost" href="call.html">Free 15-min call</a><a class="btn" href="book.html">Book now</a></div>
 </div></header>
 <main>
 <div class="hero-text">
@@ -184,9 +203,11 @@
 <div class="bextras">
 <div class="field"><label for="b-more">Share more about your travel goals or what you expect from your itinerary <span style="font-weight: 500; color: #6B4A3E">(optional)</span></label><textarea id="b-more" name="more_details" aria-describedby="n-more"></textarea><span class="hint" id="n-more" hidden></span></div>
 </div>
-<div id="range-slot" aria-live="polite"><section class="range" id="range" aria-label="Estimated price range" hidden>
+<div id="range-slot" aria-live="polite"><section class="range" id="range" aria-label="Estimated price range for your treatment" hidden>
 <p class="range-sum" id="range-sum"></p>
+<p class="range-less" id="range-less"></p>
 <p id="range-for"></p>
+<p class="range-foot" id="range-foot">* Less than the average price in the other countries, based on the median price per country from about 2,600 clinics.</p>
 </section></div>
 </div>
 
@@ -218,11 +239,12 @@
 </div>
 </footer>
 </div>
-<script src="assets/bar.js?v=20261229w"></script>
-<script src="assets/config.js?v=20261229w"></script>
-<script src="assets/ca.js?v=20261229w"></script>
-<script src="assets/analytics.js?v=20261229w"></script>
-<script src="assets/prices.js?v=20261229w"></script>
-<script src="assets/book.js?v=20261229w"></script>
+<script src="assets/bar.js?v=20261229x"></script>
+<script src="assets/config.js?v=20261229x"></script>
+<script src="assets/ca.js?v=20261229x"></script>
+<script src="assets/analytics.js?v=20261229x"></script>
+<script src="assets/prices.js?v=20261229x"></script>
+<script src="assets/book.js?v=20261229x"></script>
+<i id="ready" hidden></i>
 </body>
 </html>
