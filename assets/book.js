@@ -333,7 +333,7 @@ function openStep(n, move){
   if (move) {
     // Stay where we are, unless the top of the new step is out of sight
     var top = $('bsteps').getBoundingClientRect().top;
-    if (top < 0) glideTo(window.scrollY + top - 20);
+    if (top < 80) glideTo(Math.max(0, window.scrollY + top - 88)); // below the menu bar
     panel(n).querySelector('h2').focus({ preventScroll: true });
   }
 }
