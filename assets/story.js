@@ -81,7 +81,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 addEventListener('load', function(){ measure(); if (location.hash === '#about') toAbout(); });
 measure();
 
-// Packages, Price comparison and How it works: the picture stays, and the lower parts rise into place.
+// Packages, Price comparison and How it works: the lower parts rise into place.
 function page(){
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var rises = story.querySelectorAll('.rise');
