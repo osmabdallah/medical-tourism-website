@@ -68,6 +68,11 @@ html{background:#FFFBF6}
 .ask h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
 .ask p{color:#F3DFC8;font-size:18px;margin-top:10px}
 .ask .btn{min-height:56px;font-size:17px}
+/* The fennec with a headset stands on the bottom edge of the "Not sure which to choose?" block */
+.caller{display:block;width:auto;height:230px;margin:-20px 0 -48px;flex:none}
+.ask .caller{margin-bottom:calc(-1*clamp(28px,4vw,48px))}
+@media (min-width:1011px){.with-caller,.ask{flex-wrap:nowrap!important}.caller~*{flex:none}}
+@media (max-width:1010px){.caller{order:3;height:200px;margin:0 auto -48px}}
 .moves .rise{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
 .moves .rise.in{opacity:1;transform:none}
 .moves li.rise:nth-child(2){transition-delay:.1s}.moves li.rise:nth-child(3){transition-delay:.2s}.moves li.rise:nth-child(4){transition-delay:.3s}
@@ -83,7 +88,7 @@ html{background:#FFFBF6}
 .one h2{font-size:clamp(32px,min(5.2vw,10vh),80px);line-height:1.04;letter-spacing:-.035em}
 .one p{font-size:clamp(17px,min(1.7vw,3.1vh),24px);font-weight:600;line-height:1.45}
 .one .lead{margin:clamp(16px,3.6vh,34px) 0 clamp(6px,1.2vh,12px);font:800 clamp(19px,min(2.2vw,4vh),32px)/1.2 'Plus Jakarta Sans','Jakarta Fallback',system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance}
-.tooth img{width:auto;height:auto;max-width:100%;max-height:78vh;margin:0 auto;animation:float 5s ease-in-out infinite}
+.mascot img{width:auto;height:auto;max-width:100%;max-height:78vh;margin:0 auto;animation:float 5s ease-in-out infinite}
 .two{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3.4vh,38px)}
 .two h2{font-size:clamp(30px,min(4.2vw,7.6vh),60px);line-height:1.05;letter-spacing:-.035em}
 .trip{position:relative}
@@ -137,9 +142,9 @@ html{background:#FFFBF6}
 .motion .held .prices{display:flex;flex-direction:column;justify-content:center;position:sticky;top:0;height:100vh;height:100svh}
 .motion .w{opacity:calc(var(--first,0) * (.2 + .8*var(--on,0)))}
 .motion [data-step]{opacity:var(--s,0);transform:translateY(calc((1 - var(--s,0))*36px))}
-.motion .tooth{opacity:clamp(0,calc(var(--k,0)*4),1);transform:translateY(calc((1 - var(--k,0))*60vh)) rotate(calc((1 - var(--k,0))*14deg))}
+.motion .mascot{opacity:clamp(0,calc(var(--k,0)*4),1);transform:translateX(calc((1 - var(--k,0))*-95vw)) rotate(calc((1 - var(--k,0))*-8deg))}
 .motion .plane .pic{transform:translate(calc((1 - var(--k,0))*-75vw),calc((1 - var(--k,0))*30vh)) rotate(calc((1 - var(--k,0))*-14deg))}
-.motion .car .pic{transform:translateX(calc((1 - var(--k,0))*-90vw)) rotate(calc((1 - var(--k,0))*-5deg))}
+.motion .car .pic{transform:translateX(calc((1 - var(--k,0))*-125vw)) rotate(calc((1 - var(--k,0))*-5deg))}
 .motion .hotel .pic{transform:scale(calc(.7 + .3*var(--k,0)),var(--k,0));transform-origin:50% 100%}
 .motion .doctor .pic{transform:translateY(calc((1 - var(--k,0))*-85vh)) rotate(calc((1 - var(--k,0))*40deg))}
 .measure .scene *{transform:none!important;animation:none!important;transition:none!important}
@@ -195,7 +200,7 @@ html{background:#FFFBF6}
 .scene{padding:20px}
 .one{grid-template-columns:minmax(0,1fr);gap:14px}
 .one h2{font-size:clamp(28px,min(8.6vw,5.6vh),44px)}
-.tooth img{max-height:46vh}
+.mascot img{max-height:46vh}
 .two{gap:clamp(12px,2.6vh,28px)}
 .trip ul{grid-template-columns:1fr 1fr;gap:clamp(10px,2.2vh,24px) 12px}
 .pic{height:clamp(84px,17vh,170px)}
