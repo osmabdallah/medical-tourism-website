@@ -205,13 +205,14 @@ li:not(.after)>.cap{white-space:nowrap}
 .motion .prices-track.held{height:190vh;height:190svh}
 .motion .held .prices{display:flex;flex-direction:column;justify-content:center;position:sticky;top:0;height:100vh;height:100svh}
 .motion .w{opacity:calc(var(--first,0) * (.2 + .8*var(--on,0)))}
-.motion .mascot{opacity:clamp(0,calc(var(--k,0)*4),1);transform:translateX(calc((1 - var(--k,0))*-95vw)) rotate(calc((1 - var(--k,0))*-8deg))}
-.motion .plane .pic{transform:translate(calc((1 - var(--k,0))*-75vw),calc((1 - var(--k,0))*30vh)) rotate(calc((1 - var(--k,0))*-14deg))}
-.motion .car .pic{transform:translateX(calc((1 - var(--k,0))*-125vw)) rotate(calc((1 - var(--k,0))*-5deg))}
+/* Everything arrives inside its own column, so nothing ever crosses a text or another picture */
+.motion .mascot{opacity:clamp(0,calc(var(--k,0)*4),1);transform:translateY(max(0px,calc((1 - var(--k,0))*95vh))) scale(calc(.8 + .2*var(--k,0)))}
+.motion .plane .pic{opacity:clamp(0,calc(var(--k,0)*8),1);transform:translate(min(0px,calc((1 - var(--k,0))*-75vw)),max(0px,calc((1 - var(--k,0))*30vh))) rotate(calc((1 - var(--k,0))*-14deg))}
+.motion .car .pic{transform:translateY(max(0px,calc((1 - var(--k,0))*85vh))) scale(calc(.75 + .25*var(--k,0)))}
 .motion .hotel .pic{transform:scale(calc(.7 + .3*var(--k,0)),var(--k,0));transform-origin:50% 100%}
-.motion .doctor .pic{transform:translateY(calc((1 - var(--k,0))*-85vh)) rotate(calc((1 - var(--k,0))*40deg))}
+.motion .doctor .pic{transform:translateY(max(0px,calc((1 - var(--k,0))*85vh))) scale(calc(.75 + .25*var(--k,0)))}
 .measure .scene *{transform:none!important;animation:none!important;transition:none!important}
-.motion .after .pic{transform:translateX(calc((1 - var(--k,0))*70vw)) rotate(calc((1 - var(--k,0))*16deg))}
+.motion .after .pic{transform:translateX(max(0px,calc((1 - var(--k,0))*70vw))) rotate(calc((1 - var(--k,0))*16deg))}
 .motion .cap{opacity:var(--c,0);transform:translateY(calc((1 - var(--c,0))*16px))}
 .motion .route{opacity:var(--t,0);clip-path:inset(-20px calc((1 - var(--line,0))*100%) -20px -10%)}
 .motion .net>div{opacity:var(--n,0);transform:translateX(calc((1 - var(--n,0))*50px))}
