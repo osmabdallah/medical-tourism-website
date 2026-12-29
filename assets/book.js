@@ -132,6 +132,7 @@ function fillFullName(name){
   fillName(words[0], words.slice(1).join(' '));
 }
 
+var shownAt = performance.now(); // the page appears right after this script has run
 // Logged in: say the request is saved to the account and fill in name/email. Guest: offer to log in.
 if (window.CA && CA.login) CA.ready.then(function(db){
   if (!db) return;
@@ -164,8 +165,7 @@ if (window.CA && CA.login) CA.ready.then(function(db){
       // Ask every time a booking is started: log in, or carry on as a guest
       var box = document.createElement('div');
       box.className = 'choice-overlay';
-      box.innerHTML = '<div class="choice-card" role="dialog" aria-modal="true" aria-labelledby="choice-title" tabindex="-1">' +
-        '<h2 id="choice-title">How would you like to continue?</h2>' +
+      box.innerHTML = '<div class="choice-card" role="dialog" aria-modal="true" aria-label="Log in or continue as a guest" tabindex="-1">' +
         '<p>Log in to follow your request, see your appointments and your trip plan in one place. Or carry on without an account.</p>' +
         '<a class="btn" href="' + back + '">Log in</a>' +
         '<a class="btn light" href="' + back + '&tab=signup">Create an account</a>' +
@@ -187,7 +187,7 @@ if (window.CA && CA.login) CA.ready.then(function(db){
         // Focus the window itself, not a button, so no button opens with a focus ring around it
         box.querySelector('.choice-card').focus({ preventScroll: true });
       };
-      setTimeout(open, 1500);
+      setTimeout(open, Math.max(100, 600 - (performance.now() - shownAt)));
     }
   });
 });
