@@ -34,6 +34,9 @@ html:has(.page){scroll-padding-top:calc(var(--pin) + 16px)}
 .hero h1 .ln{display:block}
 .hero h1 .ln span{white-space:nowrap}
 .story:not(.page) .hero h1{font-size:clamp(42px,min(6.1vw,11.4vh),92px);line-height:1.02;letter-spacing:-.035em;color:#000000}
+.story:not(.page) .hero-btns .btn{min-height:64px;padding:0 34px;font-size:19px}
+/* Where the picture behind it is busy (phones, low screens), the outlined button gets the white of the menu bar */
+@media (max-width:760px),(max-height:700px){.story:not(.page) .hero-btns .ghost:not(:hover){background:rgba(255,255,255,.88)}}
 .hero-lead{font:700 clamp(20px,min(2vw,3.8vh),29px)/1.25 'Plus Jakarta Sans','Jakarta Fallback',system-ui,sans-serif;letter-spacing:-.015em;max-width:26em;text-wrap:balance;color:#1C100B}
 .story:not(.page) .hero-sub{font-size:18px;color:#1C100B}
 .hero-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:6px}
@@ -271,6 +274,7 @@ html{background:#FFFBF6}
 .hero-sub{font-size:17px;line-height:1.45}
 .story:not(.page) .hero-sub{font-size:16px}
 .hero-lead{font-size:20px}
+.story:not(.page) .hero-btns .btn{min-height:58px;padding:0 clamp(16px,6vw,26px);font-size:clamp(16px,4.6vw,18px);white-space:nowrap}
 .story:not(.page) .hero h1{font-size:clamp(30px,11.2vw,64px)}
 .hero-btns{gap:10px}
 .hero-btns .btn{min-height:52px;font-size:16px;padding:0 20px}
