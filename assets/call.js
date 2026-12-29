@@ -54,7 +54,7 @@ function calOpen(){ return $('c-date').getAttribute('aria-expanded') === 'true';
 // else (very small screens) wherever all of it is visible
 function placeCal(){
   var cal = $('c-cal'), box = $('c-date').getBoundingClientRect(), h = cal.offsetHeight, gap = 8, top = box.height + gap;
-  if (box.bottom + gap + h > window.innerHeight) top = box.top - gap - h >= 0 ? -gap - h : Math.max(gap, window.innerHeight - gap - h) - box.top;
+  if (box.bottom + gap + h > window.innerHeight) top = box.top - gap - h >= 72 ? -gap - h : Math.max(gap, window.innerHeight - gap - h) - box.top;
   cal.style.top = top + 'px';
   cal.classList.toggle('up', top < 0);
 }
