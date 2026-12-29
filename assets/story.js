@@ -9,7 +9,7 @@ var title = about.querySelector('[data-words]');
 var scenes = [].slice.call(about.querySelectorAll('.scene')), map = about.querySelector('.map');
 var calm = matchMedia('(prefers-reduced-motion: reduce)');
 // Each picture: when it starts to arrive and how long it takes.
-var pics = [['.mascot', .6, .42], ['.plane', 1.8, .36], ['.car', 1.95, .36], ['.hotel', 2.12, .3], ['.doctor', 2.26, .36], ['.after', 2.42, .36]].map(function(p){
+var pics = [['.mascot', .62, .4], ['.plane', 1.86, .34], ['.car', 2.0, .34], ['.hotel', 2.16, .3], ['.doctor', 2.28, .34], ['.after', 2.44, .34]].map(function(p){
   return { el: about.querySelector(p[0]), at: p[1], len: p[2] };
 });
 
@@ -41,7 +41,7 @@ function draw(){
   set(story, '--p', calm.matches ? 0 : clamp(y));
   set(story, '--veil', ease((y - .08) / .62));
   set(story, '--text', 1 - clamp((y - .1) / .35));
-  if (!moving) return;
+  if (!moving) { scenes[0].style.visibility = ''; return; }
   set(story, '--first', clamp((y - .5) / .15));
   for (var i = 0; i < words.length; i++) set(words[i], '--on', clamp((y - .56) / .38 * words.length - i));
   // The Egypt map and its text follow the headline in the first scene.
@@ -52,8 +52,11 @@ function draw(){
     set(p.el, '--k', pop(v));
     set(p.el, '--c', ease((v - .7) / .4));
   });
-  set(story, '--one', 1 - ease((y - 1.74) / .24));
-  set(story, '--t', ease((y - 1.86) / .16));
+  // The first scene is gone before the second one appears.
+  var one = 1 - ease((y - 1.6) / .18);
+  set(story, '--one', one);
+  scenes[0].style.visibility = one ? '' : 'hidden';
+  set(story, '--t', ease((y - 1.79) / .14));
   set(story, '--line', clamp((y - 1.94) / .75));
   // The prices settle into place once, when you come from above. After that you can scroll on or back freely.
   var from = track.getBoundingClientRect().top;
