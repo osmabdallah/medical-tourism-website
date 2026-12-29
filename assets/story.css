@@ -111,7 +111,7 @@ html{background:#FFFBF6}
 /* The fennec with a headset stands on the bottom edge of the "Not sure which to choose?" block */
 .caller{display:block;width:auto;height:230px;margin:-20px 0 -48px;flex:none}
 .ask .caller{margin-bottom:calc(-1*clamp(28px,4vw,48px))}
-@media (min-width:1011px){.with-caller,.ask{flex-wrap:nowrap!important}.caller~*{flex:none}}
+@media (min-width:1011px){.ask{flex-wrap:nowrap!important}.caller~*{flex:none}}
 @media (max-width:1010px){.caller{order:3;height:200px;margin:0 auto -48px}}
 .moves .rise{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
 .moves .rise.in{opacity:1;transform:none}
