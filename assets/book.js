@@ -170,11 +170,24 @@ if (window.CA && CA.login) CA.ready.then(function(db){
         '<a class="btn" href="' + back + '">Log in</a>' +
         '<a class="btn light" href="' + back + '&tab=signup">Create an account</a>' +
         '<button type="button" class="choice-guest">Continue as guest</button></div>';
-      document.body.appendChild(box);
-      var guest = function(){ box.remove(); };
+      // Clicking beside the window or pressing Escape also means: carry on as a guest
+      var guest = function(){
+        document.removeEventListener('keydown', esc);
+        box.classList.add('bye');
+        setTimeout(function(){ box.remove(); }, 300);
+      };
+      var esc = function(e){ if (e.key === 'Escape') guest(); };
       box.querySelector('.choice-guest').addEventListener('click', guest);
-      // Focus the window itself, not a button, so no button opens with a focus ring around it
-      box.querySelector('.choice-card').focus();
+      box.addEventListener('click', function(e){ if (e.target === box) guest(); });
+      // The booking page comes first; the window follows gently, and never while someone is typing
+      var open = function(){
+        if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !/^(radio|checkbox)$/.test(document.activeElement.type)) { setTimeout(open, 1000); return; }
+        document.body.appendChild(box);
+        document.addEventListener('keydown', esc);
+        // Focus the window itself, not a button, so no button opens with a focus ring around it
+        box.querySelector('.choice-card').focus({ preventScroll: true });
+      };
+      setTimeout(open, 1500);
     }
   });
 });

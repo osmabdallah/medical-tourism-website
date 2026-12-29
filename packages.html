@@ -17,10 +17,28 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="CareAbroad logo with the words: World class treatments and a relaxing holiday for a fraction of the price">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Figtree:wght@400;500;600&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/jakarta.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="assets/fonts/figtree.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-italic.woff2" crossorigin>
 <link rel="icon" href="assets/icon-v5.svg" type="image/svg+xml"><link rel="icon" href="assets/icon-v5-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="assets/apple-touch-icon-v3.png">
-<link rel="stylesheet" href="assets/style.css?v=20261229g"><link rel="stylesheet" href="assets/story.css?v=20261229g">
-<script type="speculationrules">{"prefetch":[{"urls":["./","packages.html","price-comparison.html","how-it-works.html"],"eagerness":"moderate"}]}</script>
+<link rel="stylesheet" href="assets/style.css?v=20261229h"><link rel="stylesheet" href="assets/story.css?v=20261229h">
+<link rel="expect" href="#ready" blocking="render">
+<script>
+// Until the lettering is here (at most 1.5 seconds), keep the page's text out of sight, so nothing moves once it shows.
+(function(root, fonts){
+  if (!fonts || !fonts.load) return;
+  var need = ['700 20px "Plus Jakarta Sans"', '500 16px "Figtree"'];
+  if (need.every(function(f){ return fonts.check(f); })) return;
+  root.classList.add('hold');
+  function show(){
+    if (!root.classList.contains('hold')) return;
+    root.classList.remove('hold');
+    // Fade in only if the page was already on the screen without its text
+    if (window.performance && performance.getEntriesByType('paint').length) root.classList.add('shown');
+  }
+  Promise.all(need.map(function(f){ return fonts.load(f); })).then(show, show);
+  setTimeout(show, 1500);
+})(document.documentElement, document.fonts);
+</script>
+<script type="speculationrules">{"prefetch":[{"urls":["./","packages.html","price-comparison.html","how-it-works.html","book.html","call.html","login.html"],"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <div style="font-family: 'Figtree', 'Figtree Fallback', system-ui, sans-serif; color: #2A1A14; background: #FFFBF6; font-size: 17px; line-height: 1.55; min-width: 0">
@@ -33,7 +51,7 @@
 <span>Care<i>Abroad</i></span>
 </a>
 <nav aria-label="Main"><a class="navlink cur" href="packages.html" aria-current="page">Packages</a><a class="navlink" href="price-comparison.html">Price comparison</a><a class="navlink" href="how-it-works.html">How it works</a></nav>
-<div class="hero-acts"><a class="navlink" href="login.html" data-account-link hidden>Log in</a><a class="btn ghost" href="call.html">Free 15-min call</a><a class="btn" href="book.html">Book now</a></div>
+<div class="hero-acts"><a class="navlink" href="login.html" data-account-link>Log in</a><a class="btn ghost" href="call.html">Free 15-min call</a><a class="btn" href="book.html">Book now</a></div>
 </div></header>
 <section class="hero-text">
 <p class="hero-tag">Packages</p>
@@ -100,10 +118,11 @@
 </footer>
 </div>
 
-<script src="assets/story.js?v=20261229g"></script>
-<script src="assets/bar.js?v=20261229g"></script>
-<script src="assets/config.js?v=20261229g"></script>
-<script src="assets/ca.js?v=20261229g"></script>
-<script src="assets/analytics.js?v=20261229g"></script>
+<script src="assets/story.js?v=20261229h"></script>
+<i id="ready" hidden></i>
+<script src="assets/bar.js?v=20261229h"></script>
+<script src="assets/config.js?v=20261229h"></script>
+<script src="assets/ca.js?v=20261229h"></script>
+<script src="assets/analytics.js?v=20261229h"></script>
 </body>
 </html>
