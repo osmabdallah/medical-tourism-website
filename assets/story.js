@@ -9,7 +9,7 @@ var title = about.querySelector('[data-words]'), steps = [].slice.call(about.que
 var scenes = [].slice.call(about.querySelectorAll('.scene')), map = about.querySelector('.map');
 var calm = matchMedia('(prefers-reduced-motion: reduce)');
 // Each picture: when it starts to arrive and how long it takes.
-var pics = [['.tooth', .6, .42], ['.plane', 1.66, .36], ['.car', 1.84, .36], ['.hotel', 2.04, .3], ['.doctor', 2.2, .36]].map(function(p){
+var pics = [['.mascot', .6, .42], ['.plane', 1.66, .36], ['.car', 1.84, .36], ['.hotel', 2.04, .3], ['.doctor', 2.2, .36]].map(function(p){
   return { el: about.querySelector(p[0]), at: p[1], len: p[2] };
 });
 
@@ -81,7 +81,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 addEventListener('load', function(){ measure(); if (location.hash === '#about') toAbout(); });
 measure();
 
-// Packages, Price comparison and How it works: the picture stays, and the lower parts rise into place.
+// Packages, Price comparison and How it works: the lower parts rise into place.
 function page(){
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var rises = story.querySelectorAll('.rise');

@@ -5,7 +5,18 @@
 .story-veil{position:absolute;inset:0;background:#E85132;opacity:var(--veil,0)}
 .story-in{position:relative;margin-top:-100vh;margin-top:-100lvh}
 .hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#2A1A14}
-.hero header{padding:16px 24px;width:100%;max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px 32px}
+/* The menu bar. At the top it lies on the picture; further down it is a slim white bar that stays (html.pinned, set by bar.js). */
+:root{--bar:80px;--pin:64px}
+.hero{padding-top:var(--bar)}
+.bar{line-height:1.55;position:absolute;top:0;left:0;right:0;z-index:40;transition:background-color .25s ease,box-shadow .25s ease}
+.bar-in{box-sizing:border-box;height:var(--bar);padding:0 24px;width:100%;max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px 32px}
+.pinned .bar{position:fixed;background:#FFFFFF;box-shadow:0 1px 0 #F3DFC8,0 8px 24px rgba(90,40,20,.08);animation:drop .32s cubic-bezier(.2,.8,.2,1)}
+.pinned .bar-in{height:var(--pin)}
+@keyframes drop{from{transform:translateY(-100%)}}
+/* Always white: the same bar, already there at the top */
+[data-bar=a] .bar{position:fixed;background:#FFFFFF;box-shadow:0 1px 0 #F3DFC8;animation:none}
+[data-bar=a] .bar-in{transition:height .22s ease}
+html:has(.page){scroll-padding-top:calc(var(--pin) + 16px)}
 .hero .navlink{color:#2A1A14}
 .hero .navlink:hover{color:#7E2410}
 .hero-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#2A1A14;font:500 32px/1 'Cormorant Garamond','Cormorant Fallback',Georgia,serif;letter-spacing:.01em}
@@ -23,10 +34,16 @@
 .hero .navlink.cur{color:#2A1A14;font-weight:500;text-decoration:underline;text-decoration-color:#C63F1E;text-decoration-thickness:3px;text-underline-offset:8px}
 .hero [data-account-link]{min-width:56px;text-align:right}
 .hero [data-account-link][hidden]{display:inline!important;visibility:hidden}
-/* Packages, Price comparison, How it works: the same picture and menu as the homepage */
+/* Every page except the homepage: the same menu on a plain, lighter orange */
+.tint,.tint body,.story.page{background:#FFBB88}
+.page .story-in{margin-top:0}
+/* Moving between pages: one page fades into the next. The menu has the same place on both, so it stands still. */
 @view-transition{navigation:auto}
 html{background:#FFFBF6}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:ease-in-out}
+/* Browsers that can't fade between pages fade the content in instead */
+@supports not (view-transition-name:none){.page .story-in{animation:fadein .5s ease both}}
+@keyframes fadein{from{opacity:0}}
 .page .hero{padding-bottom:clamp(40px,9vh,96px)}
 .page .hero-text{padding-bottom:0}
 .page .hero h1{font-size:clamp(34px,min(4.3vw,7.6vh),58px)}
@@ -68,9 +85,31 @@ html{background:#FFFBF6}
 .ask h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
 .ask p{color:#F3DFC8;font-size:18px;margin-top:10px}
 .ask .btn{min-height:56px;font-size:17px}
+/* The fennec with a headset stands on the bottom edge of the "Not sure which to choose?" block */
+.caller{display:block;width:auto;height:230px;margin:-20px 0 -48px;flex:none}
+.ask .caller{margin-bottom:calc(-1*clamp(28px,4vw,48px))}
+@media (min-width:1011px){.with-caller,.ask{flex-wrap:nowrap!important}.caller~*{flex:none}}
+@media (max-width:1010px){.caller{order:3;height:200px;margin:0 auto -48px}}
 .moves .rise{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
 .moves .rise.in{opacity:1;transform:none}
 .moves li.rise:nth-child(2){transition-delay:.1s}.moves li.rise:nth-child(3){transition-delay:.2s}.moves li.rise:nth-child(4){transition-delay:.3s}
+
+/* Booking, free call, log in and My trips: the form on one sheet */
+.forms main{display:flex;flex-direction:column;width:100%}
+.forms .hero-text{padding-top:clamp(12px,3vh,36px);gap:12px}
+.forms .hero-text a{color:#7E2410;font-weight:600}
+.hero-back{font-size:15px}
+.hero-text:has(~ .sheet > form[hidden]){display:none}
+.sheet{display:flex;flex-direction:column;gap:24px;max-width:928px;width:calc(100% - 48px)}
+.sheet.slim{max-width:640px}
+.sheet>form{display:flex;flex-direction:column;gap:24px}
+.sheet .bstep-tick{border-color:#FFFAF4}
+.must{font-size:14px;color:#6B4A3E;margin-bottom:-12px}
+.sheet .btn.light{border:1.5px solid #EAD3BC}
+#portal{display:flex;flex-direction:column;gap:36px}
+.forms .acct-main.narrow{box-sizing:border-box;width:100%;padding:clamp(12px,4vh,48px) 24px 0}
+.forms .acct-form h1{font-size:30px;line-height:1.15;letter-spacing:-.02em}
+.forms .acct-card{box-shadow:0 18px 50px rgba(90,40,20,.16);border-color:transparent}
 
 /* About us: two scenes on the orange. By default they simply follow each other; with the script (.motion)
    the screen stays in place, the first scene gives way to the second, and the orange turns white under the prices. */
@@ -78,12 +117,12 @@ html{background:#FFFBF6}
 .about h2,.about h3,.about p,.about ul{margin:0}
 .about ul{list-style:none;padding:0}
 .about img{display:block}
-.scene{box-sizing:border-box;width:100%;max-width:1248px;margin:0 auto;padding:clamp(24px,5vh,56px) 24px;min-height:100vh;min-height:100svh}
+.scene{box-sizing:border-box;width:100%;max-width:1248px;margin:0 auto;padding:calc(var(--pin) + clamp(8px,2.4vh,28px)) 24px clamp(10px,3vh,36px);min-height:100vh;min-height:100svh}
 .one{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 40px;align-items:center;align-content:center}
 .one h2{font-size:clamp(32px,min(5.2vw,10vh),80px);line-height:1.04;letter-spacing:-.035em}
 .one p{font-size:clamp(17px,min(1.7vw,3.1vh),24px);font-weight:600;line-height:1.45}
 .one .lead{margin:clamp(16px,3.6vh,34px) 0 clamp(6px,1.2vh,12px);font:800 clamp(19px,min(2.2vw,4vh),32px)/1.2 'Plus Jakarta Sans','Jakarta Fallback',system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance}
-.tooth img{width:auto;height:auto;max-width:100%;max-height:78vh;margin:0 auto;animation:float 5s ease-in-out infinite}
+.mascot img{width:auto;height:auto;max-width:100%;max-height:78vh;margin:0 auto;animation:float 5s ease-in-out infinite}
 .two{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3.4vh,38px)}
 .two h2{font-size:clamp(30px,min(4.2vw,7.6vh),60px);line-height:1.05;letter-spacing:-.035em}
 .trip{position:relative}
@@ -108,7 +147,7 @@ html{background:#FFFBF6}
 .map .two{animation-delay:1.5s}
 @keyframes float{50%{transform:translateY(-10px) rotate(-.8deg)}}
 @keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(9);opacity:0}}
-.prices{box-sizing:border-box;background:#FFFFFF;color:#2A1A14;padding:clamp(28px,7vh,72px) 0;min-height:100vh;min-height:100svh;position:relative}
+.prices{box-sizing:border-box;background:#FFFFFF;color:#2A1A14;padding:calc(var(--pin) + clamp(12px,3.4vh,40px)) 0 clamp(14px,3.6vh,48px);min-height:100vh;min-height:100svh;position:relative}
 .prices .cmp{padding:0 24px;width:100%}
 /* The price comparison. Every part keeps its height, so choosing another treatment never moves the page. */
 .cmp{box-sizing:border-box;max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(14px,3.2vh,28px)}
@@ -137,9 +176,9 @@ html{background:#FFFBF6}
 .motion .held .prices{display:flex;flex-direction:column;justify-content:center;position:sticky;top:0;height:100vh;height:100svh}
 .motion .w{opacity:calc(var(--first,0) * (.2 + .8*var(--on,0)))}
 .motion [data-step]{opacity:var(--s,0);transform:translateY(calc((1 - var(--s,0))*36px))}
-.motion .tooth{opacity:clamp(0,calc(var(--k,0)*4),1);transform:translateY(calc((1 - var(--k,0))*60vh)) rotate(calc((1 - var(--k,0))*14deg))}
+.motion .mascot{opacity:clamp(0,calc(var(--k,0)*4),1);transform:translateX(calc((1 - var(--k,0))*-95vw)) rotate(calc((1 - var(--k,0))*-8deg))}
 .motion .plane .pic{transform:translate(calc((1 - var(--k,0))*-75vw),calc((1 - var(--k,0))*30vh)) rotate(calc((1 - var(--k,0))*-14deg))}
-.motion .car .pic{transform:translateX(calc((1 - var(--k,0))*-90vw)) rotate(calc((1 - var(--k,0))*-5deg))}
+.motion .car .pic{transform:translateX(calc((1 - var(--k,0))*-125vw)) rotate(calc((1 - var(--k,0))*-5deg))}
 .motion .hotel .pic{transform:scale(calc(.7 + .3*var(--k,0)),var(--k,0));transform-origin:50% 100%}
 .motion .doctor .pic{transform:translateY(calc((1 - var(--k,0))*-85vh)) rotate(calc((1 - var(--k,0))*40deg))}
 .measure .scene *{transform:none!important;animation:none!important;transition:none!important}
@@ -151,7 +190,7 @@ html{background:#FFFBF6}
 .motion .map:not(.on) .ring{animation:none}
 .motion .map.on circle{opacity:1;transform:scale(1)}
 .motion .map.on .ring{transform:none}
-@media (max-width:1000px){.hero header{gap:12px 18px}.hero nav{gap:8px 18px}.hero-acts .ghost{display:none}}
+@media (max-width:1000px){.bar-in{gap:12px 18px}.hero nav{gap:8px 18px}.hero-acts .ghost{display:none}}
 @media (min-width:761px) and (max-width:1000px){
 .proc-tabs{min-height:152px}
 }
@@ -182,7 +221,15 @@ html{background:#FFFBF6}
 .cmp-row>span:first-child{font-size:14px}
 .cmp-foot{font-size:12.5px}
 .story-bg img{object-position:50% 45%}
-.hero header{flex-wrap:wrap;padding:14px 20px;gap:10px 16px}
+:root{--bar:96px;--pin:52px}
+.bar-in{flex-wrap:wrap;align-content:center;padding:0 20px;gap:10px 16px}
+.pinned .bar-in{flex-wrap:nowrap;gap:14px;padding:0 16px}
+.pinned .hero-brand span,.pinned .hero-acts{display:none}
+.pinned .hero-brand svg{width:40px;height:23px}
+.pinned .hero nav{order:0;flex:1;gap:10px;font-size:14px;white-space:nowrap}
+.sheet{width:calc(100% - 24px)}
+.sheet .sect{padding:20px 16px}
+.forms .acct-main.narrow{padding-left:12px;padding-right:12px}
 .hero-brand{font-size:28px}
 .hero-brand svg{width:50px;height:28px}
 .hero nav{order:3;width:100%;justify-content:space-between;gap:12px;font-size:15px}
@@ -195,7 +242,7 @@ html{background:#FFFBF6}
 .scene{padding:20px}
 .one{grid-template-columns:minmax(0,1fr);gap:14px}
 .one h2{font-size:clamp(28px,min(8.6vw,5.6vh),44px)}
-.tooth img{max-height:46vh}
+.mascot img{max-height:46vh}
 .two{gap:clamp(12px,2.6vh,28px)}
 .trip ul{grid-template-columns:1fr 1fr;gap:clamp(10px,2.2vh,24px) 12px}
 .pic{height:clamp(84px,17vh,170px)}
@@ -205,4 +252,4 @@ html{background:#FFFBF6}
 .net h3{font-size:clamp(18px,5.4vw,26px)}
 .net p{font-size:15px;line-height:1.35}
 }
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}.up,.cmp-track>div{animation:none}.story-bg img,.hero-text{transform:none}.about img,.map .ring{animation:none}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}.pinned .bar,.up,.cmp-track>div{animation:none}.story-bg img,.hero-text{transform:none}.about img,.map .ring{animation:none}}
