@@ -1,15 +1,7 @@
-// Amounts behind the price range in step 3 of the booking form. All in USD. Change a number here and the form follows.
-// The form adds everything up, then shows one range around the total (see "spread").
+// Amounts behind the treatment price range in step 3 of the booking form. All in USD. Change a number here and the form follows.
+// The form adds up the chosen treatments, then shows one range around the total (see "spread"). Travel is not included.
 window.CAREABROAD_PRICES = {
   spread: 0.20,   // the range is the total minus and plus 20%
-  // Flights, return, per traveller. "near" = Europe, the Gulf and Egypt's neighbours. "far" = everywhere else.
-  flights: { near: { Basic: 500, Premium: 750, Luxury: 1500 }, far: { Basic: 900, Premium: 1200, Luxury: 2200 } },
-  // Airport car, per ride: one pickup and one drop-off, with one car for every 3 travellers
-  ride: { Basic: 40, Premium: 60, Luxury: 100 },
-  // Hotel, per room per night (two travellers share a room)
-  hotel: { Basic: 80, Premium: 120, Luxury: 300 },
-  // Tours and activities, per traveller, for stays up to 3 days. Longer stays count double.
-  tours: { Basic: 250, Premium: 350, Luxury: 550 },
   // Egypt median price per treatment (the same benchmark as the price comparison in home.js), per person treated.
   // Treatments that are missing here have no Egypt price yet: no range is shown when one is ticked.
   treatments: {
@@ -24,20 +16,22 @@ window.CAREABROAD_PRICES = {
     'LASIK': 260, 'PRK / LASEK': 170, 'Cataract surgery': 230, 'Eye consultation': 0,
     'IVF': 1880, 'ICSI': 2680, 'IUI': 400, 'Egg freezing': 2050, 'Embryo freezing': 120, 'PGD / PGT': 2680, 'Fertility consultation': 20
   },
+  // What the same treatment costs on average in the other countries of the price comparison (worked out from the
+  // figures in home.js: update both together). Treatments without a comparison are missing here.
+  elsewhere: {
+    'Root canal': 396.7, 'Wisdom tooth removal': 243.3, 'Veneers': 521.7, 'Crowns and bridges': 441.7, 'Braces': 3284,
+    'Invisalign': 3904, 'Teeth whitening': 278.3, 'Dental fillings': 111.7, 'Dental implants': 1412, 'Botox': 346,
+    'Laser skin resurfacing': 330, 'Acne and scar treatment': 296, 'Dermal fillers': 390, 'Laser hair removal': 114, 'Chemical peel': 137.5,
+    'Rhinoplasty': 4872, 'Eyelid surgery': 3046, 'Facelift': 6760, 'Breast augmentation': 5556, 'Breast lift': 5642,
+    'Breast reduction': 6858, 'Liposuction': 3744, 'Tummy tuck': 6754, 'BBL': 7140, 'Mommy makeover': 12392,
+    'Ear pinning': 3396, 'Gynaecomastia': 4548, 'Hair transplant (FUE)': 2433.3, 'Gastric sleeve': 9142.5, 'Gastric bypass': 10590,
+    'Mini gastric bypass': 9883.3, 'Gastric balloon': 3537.5, 'Gastric band': 6804, 'LASIK': 1810, 'PRK / LASEK': 1370,
+    'Cataract surgery': 2123.3, 'IVF': 4055, 'ICSI': 2926.7, 'IUI': 696.7, 'Egg freezing': 3290,
+    'Embryo freezing': 590, 'Fertility consultation': 200
+  },
   // Treatments priced per tooth: the form asks how many
   perTooth: ['Root canal', 'Wisdom tooth removal', 'Veneers', 'Crowns and bridges', 'Dental fillings', 'Dental implants'],
   // "Full mouth" button: how many the price range counts. Only treatments listed here get the button.
   // Veneers: 10 upper and 10 lower. Crowns: every tooth except wisdom teeth. Implants: 6 per jaw, which carry a full set.
-  fullMouth: { 'Veneers': 20, 'Crowns and bridges': 28, 'Dental implants': 12 },
-  // Nights for each answer to "How long are you staying?"
-  nights: { '1 day': 1, '2 days': 2, '3 days': 3, '4 days': 4, '5 days': 5, '6 days': 6, '1 week': 7, '10 days': 10,
-    '2 weeks': 14, '3 weeks': 21, '1 month': 30, 'More than a month': 30, 'Not sure yet': 7 },
-  // Countries at the "near" flight price
-  near: ['Albania', 'Andorra', 'Armenia', 'Austria', 'Azerbaijan', 'Belarus', 'Belgium', 'Bosnia and Herzegovina', 'Bulgaria', 'Croatia',
-    'Cyprus', 'Czechia', 'Denmark', 'Estonia', 'Finland', 'France', 'Georgia', 'Germany', 'Greece', 'Hungary', 'Iceland', 'Ireland',
-    'Italy', 'Kosovo', 'Latvia', 'Liechtenstein', 'Lithuania', 'Luxembourg', 'Malta', 'Moldova', 'Monaco', 'Montenegro', 'Netherlands',
-    'North Macedonia', 'Norway', 'Poland', 'Portugal', 'Romania', 'Russia', 'San Marino', 'Serbia', 'Slovakia', 'Slovenia', 'Spain',
-    'Sweden', 'Switzerland', 'Turkey', 'Ukraine', 'United Kingdom', 'Vatican City',
-    'Bahrain', 'Kuwait', 'Oman', 'Qatar', 'Saudi Arabia', 'United Arab Emirates',
-    'Algeria', 'Iran', 'Iraq', 'Israel', 'Jordan', 'Lebanon', 'Libya', 'Morocco', 'Palestine', 'Sudan', 'Syria', 'Tunisia', 'Yemen']
+  fullMouth: { 'Veneers': 20, 'Crowns and bridges': 28, 'Dental implants': 12 }
 };

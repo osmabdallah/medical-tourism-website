@@ -257,30 +257,30 @@ function payload(){
   };
 }
 
-// Price range at the bottom of step 3: add everything up, then show the total minus and plus the spread.
-// Amounts are in assets/prices.js. Returns null while something required is missing, and also when a ticked
-// treatment has no price yet, because the range would look far too low without it.
+// Price range at the bottom of step 3, for the treatments only: add them up, then show the total minus and plus the
+// spread, and how much less that is than the average elsewhere. Amounts are in assets/prices.js. Returns null while
+// something required is missing, and also when a ticked treatment has no price yet, because the range would look far
+// too low without it. A ticked treatment without a comparison leaves out only the "cheaper" line.
 function estimate(){
   var P = window.CAREABROAD_PRICES;
   if (!P || !stepDone(1) || !stepDone(2) || !stepDone(3)) return null;
-  var tier = form.querySelector('input[name=package]:checked').value, country = $('b-country').value;
-  var nights = P.nights[$('b-length').value], people = Number($('b-people').value);
-  var patients = people > 1 ? Number($('b-patients').value) : 1, sum = 0, unpriced = false, parts = [], care = false;
   var wants = function(v){ return !custom.checked || !!form.querySelector('input[name=arrange][value="' + v + '"]:checked'); };
-  if (wants('Flights') && country !== 'Egypt') { sum += people * P.flights[P.near.indexOf(country) >= 0 ? 'near' : 'far'][tier]; parts.push('flights'); }
-  if (wants('Hotel')) { sum += Math.ceil(people / 2) * nights * P.hotel[tier]; parts.push('hotel stay'); }
-  if (wants('Airport pickup and drop-off')) { sum += 2 * Math.ceil(people / 3) * P.ride[tier]; parts.push('airport pickup and drop-off'); }
-  if (wants('Tours and activities')) { sum += people * P.tours[tier] * (nights > 3 ? 2 : 1); parts.push('tours and activities'); }
-  if (wants('Treatment')) form.querySelectorAll('input[name=service]:checked').forEach(function(i){
-    var cost = P.treatments[i.value];
-    if (cost === undefined) { unpriced = true; return; }
-    sum += patients * cost * (P.perTooth.indexOf(i.value) >= 0 ? toothCount(i.value) : 1); care = true;
+  if (!wants('Treatment')) return null;
+  var patients = Number($('b-people').value) > 1 ? Number($('b-patients').value) : 1, picked = form.querySelectorAll('input[name=service]:checked');
+  var sum = 0, elsewhere = 0, unpriced = false, compared = true;
+  picked.forEach(function(i){
+    var n = patients * (P.perTooth.indexOf(i.value) >= 0 ? toothCount(i.value) : 1);
+    if (P.treatments[i.value] === undefined) { unpriced = true; return; }
+    sum += n * P.treatments[i.value];
+    if (P.elsewhere[i.value] === undefined) compared = false; else elsewhere += n * P.elsewhere[i.value];
   });
-  if (care) parts.push('all treatments');
-  var covers = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
-  return unpriced || !sum ? null : {
-    low: sum * (1 - P.spread), high: sum * (1 + P.spread),
-    covers: 'Estimated price for your ' + covers + '. Your quote will have the exact price.'
+  if (unpriced || !sum) return null;
+  var less = compared ? Math.round((1 - sum / elsewhere) * 100) : 0;
+  var trip = ['Flights', 'Hotel', 'Airport pickup and drop-off', 'Tours and activities'].some(wants);
+  return {
+    low: sum * (1 - P.spread), high: sum * (1 + P.spread), less: less > 0 ? less : 0,
+    covers: 'Estimated price for your treatment' + (picked.length > 1 ? 's' : '') + ' only' + (patients > 1 ? ', for ' + patients + ' people' : '') + '. ' +
+      (trip ? 'The rest of your trip and the exact price come with your quote.' : 'Your quote will have the exact price.')
   };
 }
 // Per-tooth treatments: once ticked, ask how many. Kept when a treatment is unticked and ticked again.
@@ -312,8 +312,12 @@ $('qty').addEventListener('click', function(e){
 });
 
 function paintRange(){
-  var e = estimate(), usd = function(v){ return '$' + (Math.round(v / 10) * 10).toLocaleString('en-US'); };
-  if (e) { $('range-sum').textContent = usd(e.low) + ' to ' + usd(e.high); $('range-for').textContent = e.covers; }
+  var e = estimate(), usd = function(v){ var to = v < 100 ? 5 : 10; return '$' + (Math.round(v / to) * to).toLocaleString('en-US'); };
+  if (e) {
+    $('range-sum').textContent = usd(e.low) + ' to ' + usd(e.high); $('range-for').textContent = e.covers;
+    $('range-less').textContent = "That's " + e.less + "%* cheaper than what you'd pay elsewhere";
+    $('range-less').hidden = $('range-foot').hidden = !e.less;
+  }
   if ($('range').hidden === !e) return;
   var flip = function(){ $('range').hidden = !e; };
   if (step === LAST) grow($('range-slot'), flip); else flip();
