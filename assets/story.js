@@ -41,12 +41,13 @@ function draw(){
   set(story, '--p', calm.matches ? 0 : clamp(y));
   set(story, '--veil', ease((y - .08) / .62));
   set(story, '--text', 1 - clamp((y - .1) / .35));
-  if (!moving) { scenes[0].style.visibility = ''; return; }
+  if (!moving) { scenes[0].style.visibility = scenes[1].style.visibility = ''; return; }
   set(story, '--first', clamp((y - .5) / .15));
   for (var i = 0; i < words.length; i++) set(words[i], '--on', clamp((y - .56) / .38 * words.length - i));
   // The Egypt map and its text follow the headline in the first scene.
   set(story, '--n', ease((y - 1.02) / .22));
-  map.classList.toggle('on', y > .96);
+  set(story, '--m', clamp((y - .88) / .1));
+  map.classList.toggle('on', y > .9);
   pics.forEach(function(p){
     var v = (y - p.at) / p.len;
     set(p.el, '--k', pop(v));
@@ -55,7 +56,8 @@ function draw(){
   // The first scene is gone before the second one appears.
   var one = 1 - ease((y - 1.6) / .18);
   set(story, '--one', one);
-  scenes[0].style.visibility = one ? '' : 'hidden';
+  scenes[0].style.visibility = one && y > .5 ? '' : 'hidden';
+  scenes[1].style.visibility = y > 1.79 ? '' : 'hidden';
   set(story, '--t', ease((y - 1.79) / .14));
   set(story, '--line', clamp((y - 1.94) / .75));
   // The prices settle into place once, when you come from above. After that you can scroll on or back freely.

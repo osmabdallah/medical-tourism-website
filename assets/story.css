@@ -216,8 +216,12 @@ li:not(.after)>.cap{white-space:nowrap}
 .motion .cap{opacity:var(--c,0);transform:translateY(calc((1 - var(--c,0))*16px))}
 .motion .route{opacity:var(--t,0);clip-path:inset(-20px calc((1 - var(--line,0))*100%) -20px -10%)}
 .motion .net>div{opacity:var(--n,0);transform:translateX(calc((1 - var(--n,0))*50px))}
-.motion .map circle{opacity:0;transition:opacity .3s ease}
-.motion .map circle:not(.ring){transform-box:fill-box;transform-origin:center;transform:scale(0);transition:opacity .3s ease var(--d,0s),transform .5s cubic-bezier(.3,1.9,.5,1) var(--d,0s)}
+.motion .map{opacity:var(--m,0)}
+/* The dots appear one after another; when leaving there is no timed effect, the scroll position alone decides */
+.motion .map circle{opacity:0}
+.motion .map.on circle{transition:opacity .3s ease}
+.motion .map circle:not(.ring){transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.motion .map.on circle:not(.ring){transition:opacity .3s ease var(--d,0s),transform .5s cubic-bezier(.3,1.9,.5,1) var(--d,0s)}
 .motion .map:not(.on) .ring{animation:none}
 .motion .map.on circle{opacity:1;transform:scale(1)}
 .motion .map.on .ring{transform:none}
