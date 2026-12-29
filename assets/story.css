@@ -13,7 +13,7 @@
 .pinned .bar{position:fixed;background:#FFFFFF;box-shadow:0 1px 0 #F3DFC8,0 8px 24px rgba(90,40,20,.08);animation:drop .32s cubic-bezier(.2,.8,.2,1)}
 .pinned .bar-in{height:var(--pin)}
 @keyframes drop{from{transform:translateY(-100%)}}
-/* Always white: the same bar, already there at the top */
+/* Always white, on every page except the homepage: the same bar, already there at the top */
 [data-bar=a] .bar{position:fixed;background:#FFFFFF;box-shadow:0 1px 0 #F3DFC8;animation:none}
 [data-bar=a] .bar-in{transition:height .22s ease}
 html:has(.page){scroll-padding-top:calc(var(--pin) + 16px)}
@@ -34,8 +34,8 @@ html:has(.page){scroll-padding-top:calc(var(--pin) + 16px)}
 .hero .navlink.cur{color:#2A1A14;font-weight:500;text-decoration:underline;text-decoration-color:#C63F1E;text-decoration-thickness:3px;text-underline-offset:8px}
 .hero [data-account-link]{min-width:56px;text-align:right}
 .hero [data-account-link][hidden]{display:inline!important;visibility:hidden}
-/* Every page except the homepage: the same menu on a plain, lighter orange */
-.tint,.tint body,.story.page{background:#FFBB88}
+/* Every page except the homepage: the same menu on the orange the homepage turns into */
+.tint,.tint body,.story.page{background:#E85132}
 .page .story-in{margin-top:0}
 /* Moving between pages: one page fades into the next. The menu has the same place on both, so it stands still. */
 @view-transition{navigation:auto}
@@ -110,6 +110,13 @@ html{background:#FFFBF6}
 .forms .acct-main.narrow{box-sizing:border-box;width:100%;padding:clamp(12px,4vh,48px) 24px 0}
 .forms .acct-form h1{font-size:30px;line-height:1.15;letter-spacing:-.02em}
 .forms .acct-card{box-shadow:0 18px 50px rgba(90,40,20,.16);border-color:transparent}
+
+/* On the orange, titles are white; the menu bar is always white there (data-bar="a") */
+.page .hero-text :focus-visible,.page .hero-btns :focus-visible{outline-color:#FFFFFF}
+.page .hero-text,.page .hero-tag,.forms .hero-text a{color:#FFFFFF}
+.page .hero-text p{font-weight:600}
+.page .hero-btns .btn:not(.cream){background:#2A1A14}
+.page .hero-btns .btn:not(.cream):hover{background:#4A3029}
 
 /* About us: two scenes on the orange. By default they simply follow each other; with the script (.motion)
    the screen stays in place, the first scene gives way to the second, and the orange turns white under the prices. */
