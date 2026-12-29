@@ -197,7 +197,6 @@ function checks(){
     ['sect-parts', 'what we should arrange', !custom.checked || any('arrange'), 1],
     ['sect-service', 'the service you need', any('service'), 2],
     ['b-other-text', 'the specialty you need', !$('b-other').checked || !!val('b-other-text'), 2],
-    ['b-details', 'a description of the treatment', !!val('b-details'), 2],
     ['b-first', 'first name', !!val('b-first'), 3],
     ['b-last', 'last name', !!val('b-last'), 3],
     ['b-email', 'email', /.+@.+\..+/.test(val('b-email') || ''), 3],
@@ -236,7 +235,7 @@ function payload(){
   var heard = val('b-source') === 'Other' ? 'Other: ' + val('b-source-other') : val('b-source');
   return {
     request_type: $('b-type').value, arrange: all('arrange'), services: all('service'),
-    other_specialty: $('b-other').checked ? val('b-other-text') : '', details: val('b-details') + (toothTicked().length ? '\n\nHow many per person: ' + toothTicked().map(function(v){ return v + ' ' + toothCount(v) + (full[v] ? ' (full mouth)' : ''); }).join(', ') : ''),
+    other_specialty: $('b-other').checked ? val('b-other-text') : '', details: val('b-details') + (toothTicked().length ? (val('b-details') ? '\n\n' : '') + 'How many per person: ' + toothTicked().map(function(v){ return v + ' ' + toothCount(v) + (full[v] ? ' (full mouth)' : ''); }).join(', ') : ''),
     package: picked ? picked.value : '', more_details: val('b-more'),
     name: val('b-first') + ' ' + val('b-last'), first_name: val('b-first'), last_name: val('b-last'),
     email: val('b-email'), phone: val('b-phone'), country: val('b-country'), airport: airport,
