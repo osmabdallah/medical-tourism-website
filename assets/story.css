@@ -35,8 +35,8 @@ html:has(.page){scroll-padding-top:calc(var(--pin) + 16px)}
 .hero h1 .ln span{white-space:nowrap}
 .story:not(.page) .hero h1{font-size:clamp(42px,min(6.1vw,11.4vh),92px);line-height:1.02;letter-spacing:-.035em;color:#000000}
 .story:not(.page) .hero-btns .btn{min-height:64px;padding:0 34px;font-size:19px}
-/* Where the picture behind it is busy (phones, low screens), the outlined button gets the white of the menu bar */
-@media (max-width:760px),(max-height:700px){.story:not(.page) .hero-btns .ghost:not(:hover){background:rgba(255,255,255,.88)}}
+/* The free call buttons are white with a dark outline everywhere: at the top right and on the first screen */
+.hero-acts .ghost:not(:hover),.story:not(.page) .hero-btns .ghost:not(:hover){background:#FFFFFF}
 .hero-lead{font:700 clamp(20px,min(1.67vw,3.2vh),26px)/1.3 'Plus Jakarta Sans','Jakarta Fallback',system-ui,sans-serif;letter-spacing:-.015em;text-wrap:balance;color:#1C100B}
 .story:not(.page) .hero-sub{font-size:20px;color:#1C100B}
 @media (max-height:700px){.story:not(.page) .hero-sub{font-size:17px}}
