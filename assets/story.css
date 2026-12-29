@@ -34,10 +34,16 @@ html:has(.page){scroll-padding-top:calc(var(--pin) + 16px)}
 .hero .navlink.cur{color:#2A1A14;font-weight:500;text-decoration:underline;text-decoration-color:#C63F1E;text-decoration-thickness:3px;text-underline-offset:8px}
 .hero [data-account-link]{min-width:56px;text-align:right}
 .hero [data-account-link][hidden]{display:inline!important;visibility:hidden}
-/* Packages, Price comparison, How it works: the same picture and menu as the homepage */
+/* Every page except the homepage: the same menu on a plain, lighter orange */
+.tint,.tint body,.story.page{background:#FFBB88}
+.page .story-in{margin-top:0}
+/* Moving between pages: one page fades into the next. The menu has the same place on both, so it stands still. */
 @view-transition{navigation:auto}
 html{background:#FFFBF6}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:ease-in-out}
+/* Browsers that can't fade between pages fade the content in instead */
+@supports not (view-transition-name:none){.page .story-in{animation:fadein .5s ease both}}
+@keyframes fadein{from{opacity:0}}
 .page .hero{padding-bottom:clamp(40px,9vh,96px)}
 .page .hero-text{padding-bottom:0}
 .page .hero h1{font-size:clamp(34px,min(4.3vw,7.6vh),58px)}
@@ -88,7 +94,7 @@ html{background:#FFFBF6}
 .moves .rise.in{opacity:1;transform:none}
 .moves li.rise:nth-child(2){transition-delay:.1s}.moves li.rise:nth-child(3){transition-delay:.2s}.moves li.rise:nth-child(4){transition-delay:.3s}
 
-/* Booking, free call, log in and My trips: the form on one sheet over the picture */
+/* Booking, free call, log in and My trips: the form on one sheet */
 .forms main{display:flex;flex-direction:column;width:100%}
 .forms .hero-text{padding-top:clamp(12px,3vh,36px);gap:12px}
 .forms .hero-text a{color:#7E2410;font-weight:600}
