@@ -9,7 +9,7 @@ var title = about.querySelector('[data-words]');
 var scenes = [].slice.call(about.querySelectorAll('.scene')), map = about.querySelector('.map');
 var calm = matchMedia('(prefers-reduced-motion: reduce)');
 // Each picture: when it starts to arrive and how long it takes.
-var pics = [['.mascot', .6, .42], ['.plane', 1.8, .36], ['.car', 1.98, .36], ['.hotel', 2.18, .3], ['.doctor', 2.34, .36]].map(function(p){
+var pics = [['.mascot', .6, .42], ['.plane', 1.8, .36], ['.car', 1.95, .36], ['.hotel', 2.12, .3], ['.doctor', 2.26, .36], ['.after', 2.42, .36]].map(function(p){
   return { el: about.querySelector(p[0]), at: p[1], len: p[2] };
 });
 
