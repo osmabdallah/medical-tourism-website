@@ -166,7 +166,7 @@ if (window.CA && CA.login) CA.ready.then(function(db){
       var box = document.createElement('div');
       box.className = 'choice-overlay';
       box.innerHTML = '<div class="choice-card" role="dialog" aria-modal="true" aria-label="Log in or continue as a guest" tabindex="-1">' +
-        '<p>Log in to follow your request, see your appointments and your trip plan in one place. Or carry on without an account.</p>' +
+        '<p>Log in to follow your request, see your appointments and your trip plan in one place.</p>' +
         '<a class="btn" href="' + back + '">Log in</a>' +
         '<a class="btn light" href="' + back + '&tab=signup">Create an account</a>' +
         '<button type="button" class="choice-guest">Continue as guest</button></div>';
