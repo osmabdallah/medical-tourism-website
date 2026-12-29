@@ -130,6 +130,13 @@ html{background:#FFFBF6}
 .must{font-size:14px;color:#6B4A3E;margin-bottom:-12px}
 .sheet .btn.light{border:1.5px solid #EAD3BC}
 #portal{display:flex;flex-direction:column;gap:36px}
+/* Cards in a list never touch */
+#p-trips,#p-requests{display:flex;flex-direction:column;gap:16px}
+#p-trips{gap:24px}
+#p-trips:empty{display:none}
+.tint .p-status{background:#FFFFFF}
+.p-ref .p-k:empty{display:none}
+.p-body .p-badge{margin-left:0}
 .forms .acct-main.narrow{box-sizing:border-box;width:100%;padding:clamp(12px,4vh,48px) 24px 0}
 .forms .acct-form h1{font-size:30px;line-height:1.15;letter-spacing:-.02em}
 .forms .acct-card{box-shadow:0 18px 50px rgba(90,40,20,.16);border-color:transparent}
