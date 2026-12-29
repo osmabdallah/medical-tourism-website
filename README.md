@@ -23,7 +23,7 @@ The booking form does not send anywhere yet. To have every request emailed to yo
 
 ## Search engines and social previews
 
-- Every public page has its own title, description, canonical link and social preview tags. The preview picture is `assets/social-preview.png` (1200 x 630) and the logo for Google is `assets/logo.png`.
+- Every public page has its own title, description, canonical link and social preview tags. The preview picture is `assets/social-preview-2.jpg` (1200 x 630) and the logo for Google is `assets/logo.png`.
 - `index.html` describes the business for Google (structured data: dental and skin care in Cairo, the treatments, languages). `how-it-works.html` marks up its questions as an FAQ.
 - `sitemap.xml` lists the public pages. Log in and My trips are kept out of search results.
 - `robots.txt` is read from the top of the domain (https://care-abroad.com/robots.txt). Also submit `sitemap.xml` in Google Search Console.
