@@ -315,3 +315,16 @@ li:not(.after)>.cap{white-space:nowrap}
 .net p{font-size:clamp(17px,4.8vw,22px)}
 }
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}.pinned .bar,.up,.cmp-track>div{animation:none}.story-bg img,.hero-text{transform:none}.about img,.map .ring{animation:none}}
+
+/* Homepage scroll hint: round arrow button with the mascot's finger, bottom right (hint.js) */
+.hint{position:fixed;right:28px;bottom:0;z-index:35;width:clamp(150px,24vh,200px);padding:0;border:0;background:none;cursor:pointer;visibility:hidden;transform:translateY(105%);transition:transform .45s cubic-bezier(.4,0,.8,.4),visibility 0s .45s;-webkit-tap-highlight-color:transparent}
+.hint.on{visibility:visible;transform:none;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.hint svg{display:block;width:100%}
+.hint:focus-visible{outline:3px solid #2A1A14;outline-offset:-3px;border-radius:12px}
+.hint.on .hi-a{animation:hint-arm 1.9s ease-in-out infinite}
+.hint.on .hi-c{animation:hint-arrow 1.9s ease-in-out infinite}
+@keyframes hint-arm{0%,12%{transform:translate(0,-34px)}55%,64%{transform:translate(0,62px)}80%{transform:translate(16px,14px)}100%{transform:translate(0,-34px)}}
+@keyframes hint-arrow{0%{transform:translateY(-34px);opacity:0}12%{transform:translateY(-34px);opacity:1}55%,64%{transform:translateY(62px);opacity:1}76%{transform:translateY(80px);opacity:0}77%,100%{transform:translateY(-34px);opacity:0}}
+@media (max-width:760px){.hint{width:116px;right:6px}}
+@media (prefers-reduced-motion:reduce){.hint,.hint.on{transition:none}.hint.on .hi-a,.hint.on .hi-c{animation:none}}
+@media print{.hint{display:none}}
