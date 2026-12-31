@@ -34,7 +34,7 @@ function start(db, session){
   $('p-logout').addEventListener('click', function(){ this.disabled = true; CA.logout().then(function(){ location.replace('./'); }); });
 
   function load(){
-    return Promise.all([call('portal_me'), call('portal_requests'), call('portal_trips'), call('portal_messages')]).then(function(res){
+    return Promise.all([call('portal_me'), call('portal_requests'), call('portal_trips'), call('portal_messages'), call('portal_unclaimed').catch(function(){ return []; })]).then(function(res){
       var me = res[0] || {}, reqs = res[1] || [], trips = res[2] || [], msgs = res[3] || [];
       $('p-loading').hidden = true; $('portal').hidden = false;
       var first = (me.full_name || (session.user.user_metadata || {}).full_name || '').split(' ')[0];
@@ -46,6 +46,7 @@ function start(db, session){
       renderChanges(trips);
       renderTrips(trips);
       renderRequests(reqs);
+      renderUnclaimed(res[4] || []);
       renderMessages(msgs);
     }).catch(function(e){ $('p-loading').textContent = 'Sorry, we couldn’t load your account. Please refresh the page. (' + e.message + ')'; });
   }
@@ -149,6 +150,21 @@ function start(db, session){
         steps + (hint ? '<p class="small">' + hint + '</p>' : '') + offer(r.offer, r.status) + '</div>';
     }).join('');
   }
+
+  // Requests sent with this email while not logged in. Anyone can type an email, so ask before showing what is in them.
+  function renderUnclaimed(list){
+    $('p-unclaimed').innerHTML = list.map(function(r){
+      return '<div class="p-req"><b>Did you send this request?</b><p class="small">Someone used your email for request ' + esc(r.ref) + ' on ' +
+        esc(fmt(r.created_at, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false })) + ' (Cairo time) without logging in. Add it here only if it was you.</p>' +
+        '<div class="p-head-actions"><button type="button" class="btn" data-ref="' + esc(r.ref) + '" data-mine="1">Yes, add it</button>' +
+        '<button type="button" class="btn ghost" data-ref="' + esc(r.ref) + '">No, it wasn’t me</button></div></div>';
+    }).join('');
+  }
+  $('p-unclaimed').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    $('p-unclaimed').querySelectorAll('button').forEach(function(x){ x.disabled = true; });
+    call('portal_claim_request', { request_ref: b.dataset.ref, mine: !!b.dataset.mine }).catch(function(){}).then(load);
+  });
 
   function renderMessages(msgs){
     var box = $('p-messages');

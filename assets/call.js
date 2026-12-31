@@ -124,7 +124,7 @@ $('c-times').addEventListener('click', function(e){
 
 function check(){
   var name = $('c-name').value.trim(), email = $('c-email').value.trim(), missing = [];
-  var ok = { name: !!name, email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), time: !!picked };
+  var ok = { name: !!name, email: CA.emailOk(email), time: !!picked };
   if (token) ok.name = ok.email = true;
   $('c-name').classList.toggle('err', !ok.name); if (!ok.name) missing.push('your name');
   $('c-email').classList.toggle('err', !ok.email); if (!ok.email) missing.push('your email');
@@ -205,6 +205,7 @@ $('cancel-yes').addEventListener('click', function(){
 });
 
 $('submit-btn').disabled = true;
+CA.watchEmail($('c-email'));
 if (!CA.configured) CA.ready = Promise.resolve(null);
 if (token) showCall(); else loadSlots();
 // Logged in: fill in name and email
