@@ -1,9 +1,9 @@
-// Homepage only: the mascot scrolls with his finger when nobody has scrolled for 10 seconds.
+// Homepage only: the mascot scrolls with his finger when nobody has scrolled for 5 seconds.
 // The hint goes away on every scroll and stays away once the bottom of the page has been reached.
 (function(){
 var story = document.querySelector('.story');
 if (!story) return;
-var WAIT = 10000, timer, done = false, last = scrollY;
+var WAIT = 5000, timer, done = false, last = scrollY;
 var hint = document.createElement('button');
 hint.type = 'button';
 hint.className = 'hint';
