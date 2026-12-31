@@ -299,7 +299,9 @@ li:not(.after)>.cap{white-space:nowrap}
 .scene{padding:20px}
 .one{grid-template-columns:minmax(0,1fr);gap:14px}
 .one h2{font-size:clamp(28px,min(8.6vw,5.6vh),44px)}
-.mascot img{max-height:clamp(130px,calc(100svh - 410px),40vh)}
+.mascot img{max-height:clamp(130px,calc(100svh - 442px),37vh)}
+/* Both orange scenes start at the same height, clear of the menu bar */
+.motion .scene.one{padding-top:calc(var(--pin) + 12px)}
 .two{gap:clamp(8px,2.6vh,40px)}
 .two h2{font-size:clamp(30px,min(9vw,6vh),46px)}
 .trip ul{grid-template-columns:1fr 1fr;gap:clamp(8px,2vh,22px) 12px}
